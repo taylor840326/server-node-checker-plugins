@@ -44,6 +44,23 @@ jobs:
             exit 1
           fi
 
+      - name: Validate manifest.json
+        run: |
+          python3 - <<'PY'
+          import json, re
+          m = json.load(open("manifest.json"))
+          assert m["schemaVersion"] == "1", m["schemaVersion"]
+          assert m["tools"], "manifest tools is empty"
+          for name, spec in m["tools"].items():
+              for p, f in spec.get("assets", {}).items():
+                  assert f and "/" not in f and "\\" not in f, (name, p, f)
+                  assert re.fullmatch(r"[0-9a-f]{64}", spec["sha256"][p]), (name, p)
+              assert set(spec.get("assets", {})) == set(spec.get("sha256", {})), name
+              if spec.get("assets"):
+                  assert spec.get("repo") and spec.get("releaseTag"), name
+          print("manifest.json OK:", ", ".join(sorted(m["tools"])))
+          PY
+
       - name: Vet (go vet)
         run: go vet ./...
 

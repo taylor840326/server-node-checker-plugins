@@ -11,6 +11,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: plugin-main-writes
+  cancel-in-progress: false
+
 jobs:
   release:
     name: build & publish plugin release
