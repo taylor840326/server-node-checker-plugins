@@ -1,0 +1,132 @@
+# Plugin catalog for snc's default plugin repository.
+# Protocol and catalog format are documented in server-node-checker
+# docs/architecture/cli-reference.md (snc plugins). SHA-256 values are pinned
+# by the release workflow when a plugins-vX.Y.Z tag is published.
+apiVersion: snc/v1
+kind: PluginCatalog
+protocolVersion: 1
+minSncVersion: v0.3.0
+releaseTag: plugins-v0.1.0
+plugins:
+  - name: connectivity
+    category: preflight
+    version: 1.0.0
+    description: Node connectivity preflight (SSH auth, sudo, binary dispatch)
+    checks: [connectivity]
+    order: 10
+    platforms: [linux/amd64, linux/arm64]
+    assets:
+      linux/amd64:
+        file: snc-plugin-connectivity-linux-amd64
+        sha256: 7dad0a0eb156004dfbc042b62cbb9de39a0f3fa11eb2ea0aa76da68fb0171740
+      linux/arm64:
+        file: snc-plugin-connectivity-linux-arm64
+        sha256: 568365b039fe486ec92363157755530706ae022156d533cbc389feac646dc50c
+  - name: cpu
+    category: cpu
+    version: 1.0.0
+    description: CPU saturation stress check using stress-ng
+    checks: [cpu]
+    order: 20
+    defaults:
+      fast:
+        defaultDuration: 1h
+      durable:
+        defaultDuration: 24h
+    requirements:
+      - name: stress-ng
+        minVersion: 0.18.0
+        platforms: [linux/amd64, linux/arm64]
+        apt: stress-ng
+        dnf: stress-ng
+    defaultCriteria:
+      apiVersion: snc/v1
+      kind: Criteria
+      spec:
+        checks:
+          cpu:
+            missing: error
+            rules:
+              - metric: compute_errors
+                op: "=="
+                value: 0
+                severity: FAIL
+              - metric: exit_code
+                op: "=="
+                value: 0
+                severity: FAIL
+              - metric: cpu_busy_percent
+                op: ">="
+                value: 95
+                severity: WARN
+    platforms: [linux/amd64, linux/arm64]
+    assets:
+      linux/amd64:
+        file: snc-plugin-cpu-linux-amd64
+        sha256: 31bb271b8fece3c2cc0f4d3d719be36d0ea09838afd6434d011d657927e2c9ea
+      linux/arm64:
+        file: snc-plugin-cpu-linux-arm64
+        sha256: c8b8da3da06265471bb3a3a2cbab8cd7e1a14be20919bb5b3655217f46cc637c
+  - name: memory
+    category: memory
+    version: 1.0.0
+    description: Memory saturation and data churn stress check using stress-ng
+    checks: [memory]
+    order: 30
+    defaults:
+      fast:
+        defaultDuration: 1h
+      durable:
+        defaultDuration: 24h
+    requirements:
+      - name: stress-ng
+        minVersion: 0.18.0
+        platforms: [linux/amd64, linux/arm64]
+        apt: stress-ng
+        dnf: stress-ng
+    defaultCriteria:
+      apiVersion: snc/v1
+      kind: Criteria
+      spec:
+        checks:
+          memory:
+            missing: error
+            rules:
+              - metric: compute_errors
+                op: "=="
+                value: 0
+                severity: FAIL
+              - metric: oom_events
+                op: "=="
+                value: 0
+                severity: FAIL
+              - metric: exit_code
+                op: "=="
+                value: 0
+                severity: FAIL
+              - metric: peak_mem_percent
+                op: ">="
+                value: 90
+                severity: FAIL
+    platforms: [linux/amd64, linux/arm64]
+    assets:
+      linux/amd64:
+        file: snc-plugin-memory-linux-amd64
+        sha256: 6c471fb4682935439cd81e930d91346cc6a0e24f53e31e4662a53c5226356fc0
+      linux/arm64:
+        file: snc-plugin-memory-linux-arm64
+        sha256: fa6bed5c34267b8610d4d23d0d4833ffc0a7ec4b36a6aae98455f94dcd37167b
+  - name: example
+    category: example
+    version: 1.0.0
+    description: Example plugin template (no external dependencies)
+    checks: [example]
+    order: 900
+    platforms: [linux/amd64, linux/arm64]
+    assets:
+      linux/amd64:
+        file: snc-plugin-example-linux-amd64
+        sha256: 765b7927aac6a35f943e5e1fb04ecd378911a4eb3580e89e51d41a2363d5c2cf
+      linux/arm64:
+        file: snc-plugin-example-linux-arm64
+        sha256: 2d470d3d99245f292a01727766e6109cd01af1d7222eac503e7761c9fcfc12a2

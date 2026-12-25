@@ -1,0 +1,108 @@
+name: Release
+
+# Triggered by tags like plugins-v0.1.0. Builds the static Linux plugin
+# binaries, publishes them as this repository's GitHub release assets, then
+# pins the released sha256 checksums into catalog.yaml on main.
+on:
+  push:
+    tags:
+      - "plugins-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: build & publish plugin release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout plugin repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Checkout main snc SDK (release tag)
+        uses: actions/checkout@v4
+        with:
+          repository: taylor840326/server-node-checker
+          path: main
+          ref: v0.3.0
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Use local main SDK checkout
+        run: |
+          set -euo pipefail
+          go mod edit -replace=github.com/taylor840326/server-node-checker="$GITHUB_WORKSPACE/main"
+
+      - name: Test
+        run: go test -count=1 ./...
+
+      - name: Build static plugin binaries
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          for arch in amd64 arm64; do
+            for name in connectivity cpu memory example; do
+              CGO_ENABLED=0 GOOS=linux GOARCH="$arch" GOWORK=off \
+                go build -trimpath -ldflags "-s -w" \
+                -o "dist/snc-plugin-${name}-linux-${arch}" "./cmd/snc-plugin-${name}"
+            done
+          done
+          file dist/snc-plugin-*
+
+      - name: Checksums
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum snc-plugin-*-linux-amd64 snc-plugin-*-linux-arm64 > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "${GITHUB_REF_NAME}" \
+            dist/snc-plugin-*-linux-amd64 dist/snc-plugin-*-linux-arm64 dist/SHA256SUMS \
+            --title "snc plugins ${GITHUB_REF_NAME}" \
+            --generate-notes
+
+      - name: Pin catalog checksums on main
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, os, re
+          tag = os.environ["TAG"]
+          sums = {}
+          for line in open("dist/SHA256SUMS"):
+              h, f = line.split()
+              sums[os.path.basename(f)] = h
+          p = "catalog.yaml"
+          s = open(p).read()
+          def repl(m):
+              f = m.group(2)
+              if f not in sums:
+                  raise SystemExit(f"missing checksum for {f}")
+              return m.group(1) + f + "\n" + m.group(3) + sums[f]
+          s = re.sub(r"(\s+file: )(snc-plugin-[^\n]+)\n(\s+sha256: )[0-9a-f]+", repl, s)
+          s = re.sub(r"(?m)^releaseTag: .*$", f"releaseTag: {tag}", s)
+          open(p, "w").write(s)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog.yaml
+          if git diff --cached --quiet; then
+            echo "catalog already up to date"
+            exit 0
+          fi
+          git commit -m "catalog: pin ${TAG} checksums"
+          git pull --rebase origin main
+          git push origin HEAD:main

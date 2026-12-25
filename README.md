@@ -1,0 +1,41 @@
+# server-node-checker-plugins
+
+Official plugin repository for [snc (server-node-checker)](https://github.com/taylor840326/server-node-checker).
+
+Plugins are standalone executables implementing snc's stdio plugin protocol
+(see `pkg/plugin/protocol.go` in the main repository). `snc` downloads the
+platform-specific binaries from this repository's GitHub Releases, verifies
+their SHA-256 against `catalog.yaml`, and dispatches them to each node.
+
+## Layout
+
+```
+catalog.yaml                 plugin catalog (protocol v1)
+plugins/<name>/              plugin implementation (package <name>)
+cmd/snc-plugin-<name>/       executable entry (pluginmain.Main)
+scripts/build.sh             static linux/amd64 + linux/arm64 build
+```
+
+## Plugins
+
+| name | version | description |
+|------|---------|-------------|
+| connectivity | 1.0.0 | connection / kernel probe |
+| cpu | 1.0.0 | CPU saturation stress check (stress-ng) |
+| memory | 1.0.0 | memory saturation stress check (stress-ng) |
+| example | 1.0.0 | demo plugin (not referenced by the ceph scenario) |
+
+## Release
+
+Push a tag `plugins-vX.Y.Z` (or run the "Release plugin binaries" workflow).
+The workflow builds `snc-plugin-{connectivity,cpu,memory,example}-linux-{amd64,arm64}`
+as static binaries, publishes them as release assets, and writes the pinned
+SHA-256 checksums back into `catalog.yaml`.
+
+## Adding a plugin
+
+1. Implement `plugin.Plugin` under `plugins/<name>/` in this repository (the
+   SDK comes from `github.com/taylor840326/server-node-checker/pkg/plugin`).
+2. Add `cmd/snc-plugin-<name>/main.go` calling `pluginmain.Main(<name>.New)`.
+3. Add the plugin entry with `assets` for `linux/amd64` and `linux/arm64` to
+   `catalog.yaml` and release a new `plugins-v*` tag.
