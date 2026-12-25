@@ -10,6 +10,7 @@ set -euo pipefail
 
 VERSION="${1:?usage: build-stress-ng.sh <version> <output-path>}"
 OUT="${2:?usage: build-stress-ng.sh <version> <output-path>}"
+case "$OUT" in /*) ;; *) OUT="$PWD/$OUT" ;; esac
 TARBALL_URL="${STRESS_NG_URL:-https://github.com/ColinIanKing/stress-ng/archive/refs/tags/V${VERSION}.tar.gz}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
