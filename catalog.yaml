@@ -18,10 +18,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-connectivity-linux-amd64
-        sha256: 7dad0a0eb156004dfbc042b62cbb9de39a0f3fa11eb2ea0aa76da68fb0171740
+        sha256: 073a61115e1e2bff56230928090aa566f9074e6671d3f34267de29a00ae64926
       linux/arm64:
         file: snc-plugin-connectivity-linux-arm64
-        sha256: 568365b039fe486ec92363157755530706ae022156d533cbc389feac646dc50c
+        sha256: 134f439c81b63b3be0a5bd8c8e1f169eb8ff8d28bbc3c2d8b3b66b332a683d00
   - name: cpu
     category: cpu
     version: 1.0.0
@@ -63,10 +63,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-cpu-linux-amd64
-        sha256: 31bb271b8fece3c2cc0f4d3d719be36d0ea09838afd6434d011d657927e2c9ea
+        sha256: 918fade79fe01cf17d099a96019749aa26d41f03ee2dc4ea586caff307c3b86d
       linux/arm64:
         file: snc-plugin-cpu-linux-arm64
-        sha256: c8b8da3da06265471bb3a3a2cbab8cd7e1a14be20919bb5b3655217f46cc637c
+        sha256: 4af4b00bc7192b2d4c7fa7f3d1ab3bd4741cd5f717f10267842722b0905f79e0
   - name: memory
     category: memory
     version: 1.0.0
@@ -112,10 +112,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-memory-linux-amd64
-        sha256: 6c471fb4682935439cd81e930d91346cc6a0e24f53e31e4662a53c5226356fc0
+        sha256: 367f3f03e2eb2725939bd873d03f608b28da0a9193e5cdc1258a2be0777a2138
       linux/arm64:
         file: snc-plugin-memory-linux-arm64
-        sha256: fa6bed5c34267b8610d4d23d0d4833ffc0a7ec4b36a6aae98455f94dcd37167b
+        sha256: 457692f2a340f963f9205d10ccd920e565c44ac058f9ab5456d6d41b488db378
   - name: example
     category: example
     version: 1.0.0
@@ -126,7 +126,7 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-example-linux-amd64
-        sha256: 765b7927aac6a35f943e5e1fb04ecd378911a4eb3580e89e51d41a2363d5c2cf
+        sha256: 5370b39dceb21566829004b0e66171681c2221c9a2b04f9cb82e86d58542ae4e
       linux/arm64:
         file: snc-plugin-example-linux-arm64
-        sha256: 2d470d3d99245f292a01727766e6109cd01af1d7222eac503e7761c9fcfc12a2
+        sha256: 408c0229e6e44906829288496139ea6b108db9e5858d1989dbf09f9e1b6951c8
