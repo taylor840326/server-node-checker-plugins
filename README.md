@@ -2,6 +2,10 @@
 
 Official plugin repository for [snc (server-node-checker)](https://github.com/taylor840326/server-node-checker).
 
+Release binaries: [plugins-v0.1.0](https://github.com/taylor840326/server-node-checker-plugins/releases/tag/plugins-v0.1.0)
+(`snc-plugin-{connectivity,cpu,memory,example}-linux-{amd64,arm64}` + `SHA256SUMS`).
+`snc` ships with the `official` repository pre-registered; run `snc plugins update --yes` once to download and verify these binaries.
+
 Plugins are standalone executables implementing snc's stdio plugin protocol
 (see `pkg/plugin/protocol.go` in the main repository). `snc` downloads the
 platform-specific binaries from this repository's GitHub Releases, verifies
