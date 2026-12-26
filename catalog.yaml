@@ -6,7 +6,7 @@ apiVersion: snc/v1
 kind: PluginCatalog
 protocolVersion: 1
 minSncVersion: v0.3.0
-releaseTag: plugins-v0.1.1
+releaseTag: plugins-v0.1.2
 plugins:
   - name: connectivity
     category: preflight
@@ -18,10 +18,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-connectivity-linux-amd64
-        sha256: 79cb84056741218496030199a8c2a8c09727954d1303f11bdf0bb2de65cf2da6
+        sha256: e8f8e9647cec0195fef0f8c248a822b93e0ef0742887f76823ef745f114c7232
       linux/arm64:
         file: snc-plugin-connectivity-linux-arm64
-        sha256: 7a5b84752a251eca4046c56b9f5d29e3b4a9e0f7307d1360c450055d3c894ce7
+        sha256: 9fa0e4baca312ab5d57807be560e789596303807915d26c4134b324a5fe5a98b
   - name: cpu
     category: cpu
     version: 1.0.0
@@ -63,10 +63,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-cpu-linux-amd64
-        sha256: 1d117940716c1a1109005a5e5a92a3854ec4d751fa13d672029084d373cabfe5
+        sha256: e6875f3f43d248c03d419527d924bcb4dcd45a9b9d2c8412a33ad52f95d32141
       linux/arm64:
         file: snc-plugin-cpu-linux-arm64
-        sha256: bd88230a696f4e0c9b7c74b19e7e5275ab0cc262e88c6f1aed44742ce7d2a35f
+        sha256: 67a6a0558f9ae3d85d5e969878f36bc3cdf57f986777fb33a27b295cc56c86fd
   - name: memory
     category: memory
     version: 1.0.2
@@ -112,10 +112,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-memory-linux-amd64
-        sha256: 3932c8f39bdfcd671c99004d2e04034774d6cb2bf0f732c2bc4978c955526d68
+        sha256: 12722c25839d228b266e85a13099bba31e9f5b572f1c574214a4be0c1ec2a89f
       linux/arm64:
         file: snc-plugin-memory-linux-arm64
-        sha256: b8396f9dee34135eacd189539a9e5ca8bced58b42261bd7897af068ee7749646
+        sha256: d51b7eb60518f8f5b73659945fa7e6f7eec77a74da4555fb4ac9c97ed7dca85f
   - name: example
     category: example
     version: 1.0.0
@@ -126,7 +126,7 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-example-linux-amd64
-        sha256: cbac25edc607aeab2c140db2f42a7b4f7fba4a809a0f2a2ac6f47d6d74a5e2f3
+        sha256: 81896f1ad13140f92aec404b2399e3186a66d3783a0208ad427a9f6dd9f14541
       linux/arm64:
         file: snc-plugin-example-linux-arm64
-        sha256: b7352ff4b2e4feb65bb9a23dc4adc068a308f4b25f6875c4f34c3bf473ab48da
+        sha256: d8132c240a8a0e0970d4ea52ff66990a211eb07c096006324d6dc69160fd60f1
