@@ -31,7 +31,7 @@ jobs:
         with:
           repository: taylor840326/server-node-checker
           path: main
-          ref: v0.3.0
+          ref: v0.5.0
 
       - name: Set up Go
         uses: actions/setup-go@v5
@@ -52,7 +52,7 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           for arch in amd64 arm64; do
-            for name in connectivity cpu memory example; do
+            for name in connectivity cpu memory example iperf2; do
               CGO_ENABLED=0 GOOS=linux GOARCH="$arch" GOWORK=off \
                 go build -trimpath -ldflags "-s -w" \
                 -o "dist/snc-plugin-${name}-linux-${arch}" "./cmd/snc-plugin-${name}"

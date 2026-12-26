@@ -16,6 +16,26 @@
       "apt": "stress-ng",
       "dnf": "stress-ng",
       "epel": false
+    },
+    "iperf": {
+      "minVersion": "2.1.0",
+      "apt": "iperf",
+      "dnf": "iperf",
+      "epel": false,
+      "versionArgs": [
+        "--version"
+      ],
+      "versionPattern": "([0-9]+\\.[0-9]+(\\.[0-9]+)?)"
+    },
+    "ethtool": {
+      "minVersion": "1.0",
+      "apt": "ethtool",
+      "dnf": "ethtool",
+      "epel": false,
+      "versionArgs": [
+        "--version"
+      ],
+      "versionPattern": "([0-9]+\\.[0-9]+(\\.[0-9]+)?)"
     }
   }
 }

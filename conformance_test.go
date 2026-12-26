@@ -6,6 +6,7 @@ import (
 	"github.com/taylor840326/server-node-checker-plugins/plugins/connectivity"
 	"github.com/taylor840326/server-node-checker-plugins/plugins/cpu"
 	"github.com/taylor840326/server-node-checker-plugins/plugins/example"
+	"github.com/taylor840326/server-node-checker-plugins/plugins/iperf2"
 	"github.com/taylor840326/server-node-checker-plugins/plugins/memory"
 	"github.com/taylor840326/server-node-checker/pkg/plugin"
 	"github.com/taylor840326/server-node-checker/pkg/plugin/plugintest"
@@ -20,6 +21,7 @@ func TestConformance(t *testing.T) {
 		{"cpu", cpu.New},
 		{"memory", memory.New},
 		{"example", example.New},
+		{"iperf2", iperf2.New},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -29,7 +31,7 @@ func TestConformance(t *testing.T) {
 }
 
 func TestRegistered(t *testing.T) {
-	for _, name := range []string{"connectivity", "cpu", "memory", "example"} {
+	for _, name := range []string{"connectivity", "cpu", "memory", "example", "iperf2"} {
 		if _, ok := plugin.Get(name); !ok {
 			t.Errorf("plugin %q is not registered", name)
 		}

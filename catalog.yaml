@@ -116,6 +116,57 @@ plugins:
       linux/arm64:
         file: snc-plugin-memory-linux-arm64
         sha256: d51b7eb60518f8f5b73659945fa7e6f7eec77a74da4555fb4ac9c97ed7dca85f
+  - name: iperf2
+    category: network
+    version: 1.0.0
+    description: Ethernet full-mesh throughput check using iperf2 and ethtool
+    checks: [iperf2]
+    order: 40
+    pairwise: true
+    defaults:
+      fast:
+        defaultDuration: 1m
+      durable:
+        defaultDuration: 5m
+    requirements:
+      - name: iperf
+        minVersion: 2.1.0
+        platforms: [linux/amd64, linux/arm64]
+        apt: iperf
+        dnf: iperf
+      - name: ethtool
+        minVersion: 1.0
+        platforms: [linux/amd64, linux/arm64]
+        apt: ethtool
+        dnf: ethtool
+    defaultCriteria:
+      apiVersion: snc/v1
+      kind: Criteria
+      spec:
+        checks:
+          iperf2:
+            missing: error
+            rules:
+              - metric: pairs_failed
+                op: "=="
+                value: 0
+                severity: FAIL
+              - metric: pairs_error
+                op: "=="
+                value: 0
+                severity: FAIL
+              - metric: pairs_skipped
+                op: "=="
+                value: 0
+                severity: WARN
+    platforms: [linux/amd64, linux/arm64]
+    assets:
+      linux/amd64:
+        file: snc-plugin-iperf2-linux-amd64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+      linux/arm64:
+        file: snc-plugin-iperf2-linux-arm64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
   - name: example
     category: example
     version: 1.0.0
