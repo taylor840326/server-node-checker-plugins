@@ -21,7 +21,7 @@ import (
 var Descriptor = plugin.Descriptor{
 	Name:        "memory",
 	Category:    "memory",
-	Version:     "1.0.0",
+	Version:     "1.0.1",
 	Description: "Memory saturation and data churn stress check using stress-ng",
 	Checks:      []string{"memory"},
 	Requirements: []plugin.Requirement{{
@@ -85,9 +85,13 @@ func scenarioDur(d time.Duration) string {
 
 var errLineRe = regexp.MustCompile(`(?i)(stress-ng:\s*(error|fail)|cannot |unable to |insufficient |killed|oom)`)
 
-// Collect runs stress-ng --vm with a per-worker size computed from MemTotal
-// so that the workers together target targetPercent% of MemTotal, while
+// Collect runs stress-ng --vm with a total size computed from MemTotal so
+// that the workers together target targetPercent% of MemTotal, while
 // --vm-keep --vm-method all keeps churning the allocated memory.
+//
+// stress-ng 0.18.x divides --vm-bytes by the number of vm workers internally
+// (stress-vm.c: vm_bytes /= args->num_instances), so the value passed here is
+// the total across all workers, not a per-worker size.
 func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, error) {
 	dur := env.Duration
 	if dur <= 0 {
@@ -107,9 +111,9 @@ func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, err
 	if !ok || memTotalKB <= 0 {
 		return plugin.Data{}, fmt.Errorf("cannot read MemTotal from /proc/meminfo")
 	}
-	perWorker := int64(float64(memTotalKB) * 1024 * target / 100 / float64(workers))
-	if perWorker < 1024 {
-		perWorker = 1024
+	totalBytes := int64(float64(memTotalKB) * 1024 * target / 100)
+	if totalBytes < 1024 {
+		totalBytes = 1024
 	}
 	labels := map[string]string{}
 	if res, err := env.Exec.Run(ctx, []string{"sh", "-c", "stress-ng --version 2>/dev/null | head -1; grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ //'"}, node.RunOptions{}); err == nil {
@@ -121,7 +125,7 @@ func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, err
 			labels["cpu_model"] = ls[1]
 		}
 	}
-	argv := []string{"stress-ng", "--vm", strconv.Itoa(workers), "--vm-bytes", fmt.Sprintf("%dB", perWorker),
+	argv := []string{"stress-ng", "--vm", strconv.Itoa(workers), "--vm-bytes", fmt.Sprintf("%dB", totalBytes),
 		"--vm-keep", "--vm-method", method, "--metrics-brief", "--timeout", fmt.Sprintf("%ds", int(dur.Seconds()+0.5))}
 	labels["command"] = strings.Join(argv, " ")
 	labels["mem_total_kb"] = strconv.FormatInt(memTotalKB, 10)

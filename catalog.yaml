@@ -69,7 +69,7 @@ plugins:
         sha256: 4af4b00bc7192b2d4c7fa7f3d1ab3bd4741cd5f717f10267842722b0905f79e0
   - name: memory
     category: memory
-    version: 1.0.0
+    version: 1.0.1
     description: Memory saturation and data churn stress check using stress-ng
     checks: [memory]
     order: 30

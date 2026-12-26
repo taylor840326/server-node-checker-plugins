@@ -97,7 +97,7 @@ func TestCollectMetrics(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Collect: %v", err)
 	}
-	if got := strings.Join(f.startArgv, " "); got != "stress-ng --vm 16 --vm-bytes 966367641B --vm-keep --vm-method all --metrics-brief --timeout 3600s" {
+	if got := strings.Join(f.startArgv, " "); got != "stress-ng --vm 16 --vm-bytes 15461882265B --vm-keep --vm-method all --metrics-brief --timeout 3600s" {
 		t.Fatalf("argv = %v", got)
 	}
 	if !f.startOpts.Sudo {
@@ -126,8 +126,9 @@ func TestCollectOptions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// 16 GiB * 50% / 4 workers = 2 GiB per worker.
-	if got := strings.Join(f.startArgv, " "); got != "stress-ng --vm 4 --vm-bytes 2147483648B --vm-keep --vm-method walk-1 --metrics-brief --timeout 90s" {
+	// stress-ng 0.18.x splits --vm-bytes across the vm workers, so the total
+	// target is 16 GiB * 50% = 8 GiB.
+	if got := strings.Join(f.startArgv, " "); got != "stress-ng --vm 4 --vm-bytes 8589934592B --vm-keep --vm-method walk-1 --metrics-brief --timeout 90s" {
 		t.Fatalf("argv = %v", got)
 	}
 	if d.Metrics["workers"] != 4 || d.Metrics["target_percent"] != 50 {
