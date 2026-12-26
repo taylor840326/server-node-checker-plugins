@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -242,16 +243,16 @@ func TestClientReverseMissingBaselineSkips(t *testing.T) {
 func TestServeReadyAndBusyPort(t *testing.T) {
 	// Happy path: ready is emitted on the listening line, then ctx cancels.
 	f := &fakeExec{lines: []string{"Server listening on TCP port 5001"}, hold: true}
-	ready := false
-	env := &plugin.Env{Exec: f, Options: map[string]any{"port": 5001}, Ready: func() { ready = true }}
+	var ready atomic.Bool
+	env := &plugin.Env{Exec: f, Options: map[string]any{"port": 5001}, Ready: func() { ready.Store(true) }}
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
 	go func() { done <- New().(plugin.PairServerPlugin).Serve(ctx, env) }()
 	deadline := time.Now().Add(2 * time.Second)
-	for !ready && time.Now().Before(deadline) {
+	for !ready.Load() && time.Now().Before(deadline) {
 		time.Sleep(time.Millisecond)
 	}
-	if !ready {
+	if !ready.Load() {
 		t.Fatal("Ready was not called on listening line")
 	}
 	cancel()
