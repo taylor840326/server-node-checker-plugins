@@ -38,7 +38,10 @@ scripts/build-stress-ng.sh   static Linux stress-ng build (tools release)
 Push a tag `plugins-vX.Y.Z` (or run the "Release plugin binaries" workflow).
 The workflow builds `snc-plugin-{connectivity,cpu,memory,example}-linux-{amd64,arm64}`
 as static binaries, publishes them as release assets, and writes the pinned
-SHA-256 checksums back into `catalog.yaml`.
+SHA-256 checksums back into `catalog.yaml`. Every release must include a
+changelog at `.github/release-notes/<tag>.md` (for example
+`.github/release-notes/plugins-v0.1.2.md`); the workflow fails if that file is
+missing. Tool releases use `.github/release-notes/tools-stress-ng-<version>.md`.
 
 ## External tools
 

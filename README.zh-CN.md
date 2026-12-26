@@ -32,7 +32,7 @@ scripts/build-stress-ng.sh   Linux 静态 stress-ng 构建脚本（工具发布�
 
 ## 发布
 
-推送 `plugins-vX.Y.Z` 标签（或运行 "Release plugin binaries" 工作流）。该工作流将 `snc-plugin-{connectivity,cpu,memory,example}-linux-{amd64,arm64}` 构建为静态二进制，作为 release 资产发布，并把固定后的 SHA-256 校验和写回 `catalog.yaml`。
+推送 `plugins-vX.Y.Z` 标签（或运行 "Release plugin binaries" 工作流）。该工作流将 `snc-plugin-{connectivity,cpu,memory,example}-linux-{amd64,arm64}` 构建为静态二进制，作为 release 资产发布，并把固定后的 SHA-256 校验和写回 `catalog.yaml`。每次发布必须在 `.github/release-notes/<tag>.md` 提供变更说明（例如 `.github/release-notes/plugins-v0.1.2.md`），缺少该文件时工作流直接失败；工具 Release 使用 `.github/release-notes/tools-stress-ng-<version>.md`。
 
 ## 外部工具
 

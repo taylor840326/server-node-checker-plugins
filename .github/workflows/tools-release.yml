@@ -94,13 +94,19 @@ jobs:
           TAG: ${{ steps.prep.outputs.tag }}
         run: |
           set -euo pipefail
+          NOTES=".github/release-notes/${TAG}.md"
+          if [ ! -s "$NOTES" ]; then
+            echo "missing release notes: $NOTES (every release must include a changelog)" >&2
+            exit 1
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/stress-ng-linux-amd64 dist/stress-ng-linux-arm64 dist/SHA256SUMS --clobber
+            gh release edit "$TAG" --notes-file "$NOTES"
           else
             gh release create "$TAG" \
               dist/stress-ng-linux-amd64 dist/stress-ng-linux-arm64 dist/SHA256SUMS \
               --title "$TAG" \
-              --notes "Static Linux binaries of stress-ng ${{ inputs.stress_ng_version }} (amd64 and arm64) used by snc CPU/memory checks."
+              --notes-file "$NOTES"
           fi
 
       - name: Pin checksums in manifest.json
