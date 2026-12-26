@@ -6,7 +6,7 @@ apiVersion: snc/v1
 kind: PluginCatalog
 protocolVersion: 1
 minSncVersion: v0.3.0
-releaseTag: plugins-v0.1.2
+releaseTag: plugins-v0.1.3
 plugins:
   - name: connectivity
     category: preflight
@@ -18,10 +18,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-connectivity-linux-amd64
-        sha256: e8f8e9647cec0195fef0f8c248a822b93e0ef0742887f76823ef745f114c7232
+        sha256: 3659b45fd7e4d830b7a0a0a037058d07313c8fbb93c9cc95cb8e2f05e2177e03
       linux/arm64:
         file: snc-plugin-connectivity-linux-arm64
-        sha256: 9fa0e4baca312ab5d57807be560e789596303807915d26c4134b324a5fe5a98b
+        sha256: da6c14903f2398325780a5f73a6b229140a6affc851698e93af87ad098803cf4
   - name: cpu
     category: cpu
     version: 1.0.0
@@ -63,10 +63,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-cpu-linux-amd64
-        sha256: e6875f3f43d248c03d419527d924bcb4dcd45a9b9d2c8412a33ad52f95d32141
+        sha256: aafae0db7ade8fbc39fcb4b34ccdf767d1da054b4c8668af7f1ad8af8e5251fb
       linux/arm64:
         file: snc-plugin-cpu-linux-arm64
-        sha256: 67a6a0558f9ae3d85d5e969878f36bc3cdf57f986777fb33a27b295cc56c86fd
+        sha256: 0aa1aa6c1e11f0db5b496a55163e6e87cf26dc4eb055cea06928a3fe9315d7e6
   - name: memory
     category: memory
     version: 1.0.2
@@ -112,10 +112,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-memory-linux-amd64
-        sha256: 12722c25839d228b266e85a13099bba31e9f5b572f1c574214a4be0c1ec2a89f
+        sha256: 429200922d04e39479ebdb7eb983e226fa95b68d7aaeeb155ff478a71875a75e
       linux/arm64:
         file: snc-plugin-memory-linux-arm64
-        sha256: d51b7eb60518f8f5b73659945fa7e6f7eec77a74da4555fb4ac9c97ed7dca85f
+        sha256: 95088e0df5fcac125ae5fe3973224adc8c67f476f6ad1b89dd4ba2bb0e36bbba
   - name: iperf2
     category: network
     version: 1.0.0
@@ -163,10 +163,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-iperf2-linux-amd64
-        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+        sha256: 7856b2cb7e868f8c18296e582f9990cf553bbe133c62817b44b8836bd11405df
       linux/arm64:
         file: snc-plugin-iperf2-linux-arm64
-        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+        sha256: d51051d959fbf2f308e13a1fa20b71e668256f82666beb595625c6a0b729551d
   - name: example
     category: example
     version: 1.0.0
@@ -177,7 +177,7 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-example-linux-amd64
-        sha256: 81896f1ad13140f92aec404b2399e3186a66d3783a0208ad427a9f6dd9f14541
+        sha256: f4bcf8c9244a429bcca36dc3cf656269a717dac925b175909d5bda79d8bc203d
       linux/arm64:
         file: snc-plugin-example-linux-arm64
-        sha256: d8132c240a8a0e0970d4ea52ff66990a211eb07c096006324d6dc69160fd60f1
+        sha256: 9c78008a3af2dd42f1a6369f2ca929ee7a25ff78369829f7361f55049ff9585a
