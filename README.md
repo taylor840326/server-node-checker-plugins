@@ -28,7 +28,7 @@ scripts/build-stress-ng.sh   static Linux stress-ng build (tools release)
 |------|---------|-------------|
 | connectivity | 1.0.0 | connection / kernel probe |
 | cpu | 1.0.0 | CPU saturation stress check (stress-ng) |
-| memory | 1.0.1 | memory saturation stress check (stress-ng) |
+| memory | 1.0.2 | memory saturation stress check (stress-ng) |
 | example | 1.0.0 | demo plugin (not referenced by the example scenario) |
 
 ## Release

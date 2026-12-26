@@ -97,7 +97,7 @@ func TestCollectMetrics(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Collect: %v", err)
 	}
-	if got := strings.Join(f.startArgv, " "); got != "stress-ng --vm 16 --vm-bytes 15461882265B --vm-keep --vm-method all --metrics-brief --timeout 3600s" {
+	if got := strings.Join(f.startArgv, " "); got != "stress-ng --vm 16 --vm-bytes 13743895347B --vm-keep --vm-method all --metrics-brief --timeout 3600s" {
 		t.Fatalf("argv = %v", got)
 	}
 	if !f.startOpts.Sudo {
@@ -105,7 +105,7 @@ func TestCollectMetrics(t *testing.T) {
 	}
 	want := map[string]float64{
 		"exit_code": 0, "compute_errors": 0, "peak_mem_percent": 50, "memory_used_percent": 50,
-		"oom_events": 2, "workers": 16, "target_percent": 90, "duration_sec": 60,
+		"oom_events": 2, "workers": 16, "target_percent": 80, "duration_sec": 60,
 	}
 	for k, v := range want {
 		if d.Metrics[k] != v {
@@ -162,7 +162,7 @@ func TestCollectErrorsAndFailures(t *testing.T) {
 func TestDescribe(t *testing.T) {
 	p := New().(*Plugin)
 	got := p.Describe(nil, 0)
-	want := "stress-ng --vm 16 --vm-bytes 90% of MemTotal across workers --vm-keep --vm-method all --metrics-brief --timeout 1h"
+	want := "stress-ng --vm 16 --vm-bytes 80% of MemTotal across workers --vm-keep --vm-method all --metrics-brief --timeout 1h"
 	if got != want {
 		t.Errorf("Describe = %q, want %q", got, want)
 	}
@@ -179,14 +179,14 @@ func TestDefaultCriteria(t *testing.T) {
 	if len(cc.Rules) != 4 || cc.Missing != criteria.MissingError {
 		t.Fatalf("unexpected default criteria: %+v", cc)
 	}
-	healthy := map[string]float64{"compute_errors": 0, "oom_events": 0, "exit_code": 0, "peak_mem_percent": 90}
+	healthy := map[string]float64{"compute_errors": 0, "oom_events": 0, "exit_code": 0, "peak_mem_percent": 80}
 	for _, e := range criteria.Evaluate(healthy, cc, "plugin") {
 		if !e.Matched {
 			t.Errorf("healthy metric did not match rule: %+v", e)
 		}
 	}
 	var bad []criteria.Evaluation
-	for _, e := range criteria.Evaluate(map[string]float64{"compute_errors": 0, "oom_events": 0, "exit_code": 0, "peak_mem_percent": 80}, cc, "plugin") {
+	for _, e := range criteria.Evaluate(map[string]float64{"compute_errors": 0, "oom_events": 0, "exit_code": 0, "peak_mem_percent": 70}, cc, "plugin") {
 		if !e.Matched && e.Severity == criteria.SeverityFail {
 			bad = append(bad, e)
 		}

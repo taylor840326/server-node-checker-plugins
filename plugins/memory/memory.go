@@ -21,7 +21,7 @@ import (
 var Descriptor = plugin.Descriptor{
 	Name:        "memory",
 	Category:    "memory",
-	Version:     "1.0.1",
+	Version:     "1.0.2",
 	Description: "Memory saturation and data churn stress check using stress-ng",
 	Checks:      []string{"memory"},
 	Requirements: []plugin.Requirement{{
@@ -55,7 +55,7 @@ func (p *Plugin) DefaultCriteria() criteria.Criteria {
 				{Metric: "compute_errors", Op: "==", Value: f(0), Severity: criteria.SeverityFail, Source: "plugin"},
 				{Metric: "oom_events", Op: "==", Value: f(0), Severity: criteria.SeverityFail, Source: "plugin"},
 				{Metric: "exit_code", Op: "==", Value: f(0), Severity: criteria.SeverityFail, Source: "plugin"},
-				{Metric: "peak_mem_percent", Op: ">=", Value: f(90), Severity: criteria.SeverityFail, Source: "plugin"},
+				{Metric: "peak_mem_percent", Op: ">=", Value: f(80), Severity: criteria.SeverityFail, Source: "plugin"},
 			}},
 		}},
 	}
@@ -63,11 +63,11 @@ func (p *Plugin) DefaultCriteria() criteria.Criteria {
 
 func f(v float64) *float64 { return &v }
 
-// Describe renders the planned stress-ng command (per-worker bytes are
+// Describe renders the planned stress-ng command (total target bytes are
 // derived from MemTotal at Collect time).
 func (p *Plugin) Describe(options map[string]any, duration time.Duration) string {
 	workers := intOpt(options, "workers", 16)
-	target := floatOpt(options, "targetPercent", 90)
+	target := floatOpt(options, "targetPercent", 80)
 	method := strOpt(options, "method", "all")
 	return fmt.Sprintf("stress-ng --vm %d --vm-bytes %g%% of MemTotal across workers --vm-keep --vm-method %s --metrics-brief --timeout %s",
 		workers, target, method, scenarioDur(duration))
@@ -97,9 +97,9 @@ func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, err
 	if dur <= 0 {
 		dur = time.Hour
 	}
-	target := floatOpt(env.Options, "targetPercent", 90)
+	target := floatOpt(env.Options, "targetPercent", 80)
 	if target <= 0 || target > 100 {
-		target = 90
+		target = 80
 	}
 	workers := intOpt(env.Options, "workers", 16)
 	if workers < 1 {
