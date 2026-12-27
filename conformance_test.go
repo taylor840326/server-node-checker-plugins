@@ -3,11 +3,21 @@ package plugins_test
 import (
 	"testing"
 
+	"github.com/taylor840326/server-node-checker-plugins/plugins/amd-cpu"
+	"github.com/taylor840326/server-node-checker-plugins/plugins/amd-iommu"
+	"github.com/taylor840326/server-node-checker-plugins/plugins/amd-memory"
+	"github.com/taylor840326/server-node-checker-plugins/plugins/amd-numa"
 	"github.com/taylor840326/server-node-checker-plugins/plugins/connectivity"
 	"github.com/taylor840326/server-node-checker-plugins/plugins/cpu"
+	"github.com/taylor840326/server-node-checker-plugins/plugins/datadisk"
+	"github.com/taylor840326/server-node-checker-plugins/plugins/dmi"
 	"github.com/taylor840326/server-node-checker-plugins/plugins/example"
+	"github.com/taylor840326/server-node-checker-plugins/plugins/host-baseline"
 	"github.com/taylor840326/server-node-checker-plugins/plugins/iperf2"
+	"github.com/taylor840326/server-node-checker-plugins/plugins/ipmi"
 	"github.com/taylor840326/server-node-checker-plugins/plugins/memory"
+	"github.com/taylor840326/server-node-checker-plugins/plugins/nic-link"
+	"github.com/taylor840326/server-node-checker-plugins/plugins/sysdisk"
 	"github.com/taylor840326/server-node-checker/pkg/plugin"
 	"github.com/taylor840326/server-node-checker/pkg/plugin/plugintest"
 )
@@ -22,6 +32,16 @@ func TestConformance(t *testing.T) {
 		{"memory", memory.New},
 		{"example", example.New},
 		{"iperf2", iperf2.New},
+		{"amd-cpu", amdcpu.New},
+		{"amd-memory", amdmemory.New},
+		{"amd-numa", amdnuma.New},
+		{"amd-iommu", amdiommu.New},
+		{"sysdisk", sysdisk.New},
+		{"datadisk", datadisk.New},
+		{"host-baseline", hostbaseline.New},
+		{"dmi", dmi.New},
+		{"nic-link", niclink.New},
+		{"ipmi", ipmi.New},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -31,7 +51,7 @@ func TestConformance(t *testing.T) {
 }
 
 func TestRegistered(t *testing.T) {
-	for _, name := range []string{"connectivity", "cpu", "memory", "example", "iperf2"} {
+	for _, name := range []string{"connectivity", "cpu", "memory", "example", "iperf2", "amd-cpu", "amd-memory", "amd-numa", "amd-iommu", "sysdisk", "datadisk", "host-baseline", "dmi", "nic-link", "ipmi"} {
 		if _, ok := plugin.Get(name); !ok {
 			t.Errorf("plugin %q is not registered", name)
 		}

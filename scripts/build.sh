@@ -33,7 +33,8 @@ use (
 )
 EOF2
 
-for name in connectivity cpu memory example iperf2; do
+for dir in "$here"/cmd/snc-plugin-*; do
+  name="${dir##*/snc-plugin-}"
   GOWORK="$workdir/go.work" CGO_ENABLED=0 GOOS="$GOOS" GOARCH="$GOARCH" \
     go build -trimpath -ldflags "-s -w" \
     -o "$out/snc-plugin-${name}-${GOOS}-${GOARCH}" "$here/cmd/snc-plugin-${name}"

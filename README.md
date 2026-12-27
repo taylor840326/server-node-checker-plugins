@@ -4,8 +4,8 @@ English | [简体中文](README.zh-CN.md)
 
 Official plugin repository for [snc (server-node-checker)](https://github.com/taylor840326/server-node-checker).
 
-Release binaries: [plugins-v0.1.3](https://github.com/taylor840326/server-node-checker-plugins/releases/tag/plugins-v0.1.3)
-(`snc-plugin-{connectivity,cpu,iperf2,memory,example}-linux-{amd64,arm64}` + `SHA256SUMS`).
+Release binaries: [plugins-v0.1.4](https://github.com/taylor840326/server-node-checker-plugins/releases/tag/plugins-v0.1.4)
+(`snc-plugin-<name>-linux-{amd64,arm64}` for all 15 plugins + `SHA256SUMS`).
 `snc` ships with the `official` repository pre-registered; run `snc plugins update --yes` once to download and verify these binaries.
 
 Plugins are standalone executables implementing snc's stdio plugin protocol
@@ -17,7 +17,7 @@ their SHA-256 against `catalog.yaml`, and dispatches them to each node.
 
 ```
 catalog.yaml                 plugin catalog (protocol v1)
-manifest.json                external tool manifest (stress-ng release assets + iperf/ethtool apt/dnf specs)
+manifest.json                external tool manifest (stress-ng release assets + apt/dnf specs for iperf, ethtool, smartmontools, dmidecode, ipmitool)
 plugins/<name>/              plugin implementation (package <name>)
 cmd/snc-plugin-<name>/       executable entry (pluginmain.Main)
 scripts/build.sh             static linux/amd64 + linux/arm64 plugin build
@@ -33,12 +33,27 @@ scripts/build-stress-ng.sh   static Linux stress-ng build (tools release)
 | memory | 1.0.2 | memory saturation stress check (stress-ng) |
 | iperf2 | 1.0.0 | Ethernet full-mesh throughput check (iperf2 + ethtool, runner-orchestrated pairwise) |
 | example | 1.0.0 | demo plugin (not referenced by the example scenario) |
+| amd-cpu | 1.0.0 | AMD EPYC CPU platform, x2APIC, SMT and cpufreq governor |
+| amd-memory | 1.0.0 | AMD EPYC DIMM count per socket (dmidecode) |
+| amd-numa | 1.0.0 | AMD EPYC NPS, L3 as NUMA, HCA affinity and PCIe NUMA scan |
+| amd-iommu | 1.0.0 | AMD EPYC IOMMU state and iommu=pt |
+| sysdisk | 1.0.0 | system disk identity/capacity/usage/SMART |
+| datadisk | 1.0.0 | data disk discovery/count/capacity/mount/usage/SMART |
+| host-baseline | 1.0.0 | OS/kernel, time sync, hugepages, swap, optional sysctls |
+| dmi | 1.0.0 | server manufacturer, model, production date/age |
+| nic-link | 1.0.0 | NIC enumeration, link, speed/duplex, MTU, counters |
+| ipmi | 1.0.0 | local IPMI BMC access, sensors, SEL, FRU, chassis |
+
+The four `amd-*` plugins are used by the `amd-epyc` scenario in the
+[scenario repository](https://github.com/taylor840326/server-node-scenarios)
+(`v1.1.0`). `sysdisk`, `datadisk`, `host-baseline`, `dmi`, `nic-link` and
+`ipmi` are standalone plugins and are not part of any bundled scenario yet.
 
 ## Release
 
 Push a tag `plugins-vX.Y.Z` (or run the "Release plugin binaries" workflow).
-The workflow builds `snc-plugin-{connectivity,cpu,iperf2,memory,example}-linux-{amd64,arm64}`
-as static binaries, publishes them as release assets, and writes the pinned
+The workflow builds every `cmd/snc-plugin-*` plugin as static
+`snc-plugin-<name>-linux-{amd64,arm64}` binaries, publishes them as release assets, and writes the pinned
 SHA-256 checksums back into `catalog.yaml`. Every release must include a
 changelog at `.github/release-notes/<tag>.md` (for example
 `.github/release-notes/plugins-v0.1.3.md`); the workflow fails if that file is
@@ -48,7 +63,7 @@ missing. Tool releases use `.github/release-notes/tools-stress-ng-<version>.md`.
 
 `manifest.json` pins the GitHub Release assets that `snc deps check|install`
 and `snc check --install-deps` use for external tools declared by plugins
-(`stress-ng >= 0.18.0` for `cpu` / `memory`; `iperf >= 2.1.0` and `ethtool >= 1.0` for `iperf2`, installed via apt/dnf). When a plugin repository is
+(`stress-ng >= 0.18.0` for `cpu` / `memory`; `iperf >= 2.1.0` and `ethtool >= 1.0` for `iperf2`; `ethtool >= 5.0` for `nic-link`; `smartmontools >= 7.0` for `sysdisk` / `datadisk`; `dmidecode >= 3.0` for `amd-memory` / `dmi`; `ipmitool >= 1.8.18` for `ipmi`; apt/dnf packages). When a plugin repository is
 added or updated with `snc plugins add|update --yes`, `snc` also caches its
 `manifest.json` under the local plugin data directory, and resolves each
 tool definition from the repository that supplied the requiring plugin.

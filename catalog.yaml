@@ -5,8 +5,8 @@
 apiVersion: snc/v1
 kind: PluginCatalog
 protocolVersion: 1
-minSncVersion: v0.3.0
-releaseTag: plugins-v0.1.3
+minSncVersion: v0.5.1
+releaseTag: plugins-v0.1.4
 plugins:
   - name: connectivity
     category: preflight
@@ -181,3 +181,229 @@ plugins:
       linux/arm64:
         file: snc-plugin-example-linux-arm64
         sha256: 9c78008a3af2dd42f1a6369f2ca929ee7a25ff78369829f7361f55049ff9585a
+  - name: amd-cpu
+    category: platform
+    version: 1.0.0
+    description: AMD EPYC CPU platform, x2APIC, SMT and cpufreq governor check
+    checks: [amd-cpu]
+    order: 50
+    defaults:
+      fast:
+        defaultDuration: 1m
+      durable:
+        defaultDuration: 5m
+    platforms: [linux/amd64, linux/arm64]
+    assets:
+      linux/amd64:
+        file: snc-plugin-amd-cpu-linux-amd64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+      linux/arm64:
+        file: snc-plugin-amd-cpu-linux-arm64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  - name: amd-memory
+    category: memory
+    version: 1.0.0
+    description: 'AMD EPYC memory check: DIMM count per socket via dmidecode'
+    checks: [amd-memory]
+    order: 60
+    requirements:
+      - name: dmidecode
+        minVersion: 3.0
+        platforms: [linux/amd64, linux/arm64]
+        apt: dmidecode
+        dnf: dmidecode
+    defaults:
+      fast:
+        defaultDuration: 1m
+      durable:
+        defaultDuration: 5m
+    platforms: [linux/amd64, linux/arm64]
+    assets:
+      linux/amd64:
+        file: snc-plugin-amd-memory-linux-amd64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+      linux/arm64:
+        file: snc-plugin-amd-memory-linux-arm64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  - name: amd-numa
+    category: numa
+    version: 1.0.0
+    description: 'AMD EPYC NUMA topology check: NPS, L3 as NUMA, HCA affinity and PCIe NUMA scan'
+    checks: [amd-numa]
+    order: 70
+    defaults:
+      fast:
+        defaultDuration: 1m
+      durable:
+        defaultDuration: 5m
+    platforms: [linux/amd64, linux/arm64]
+    assets:
+      linux/amd64:
+        file: snc-plugin-amd-numa-linux-amd64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+      linux/arm64:
+        file: snc-plugin-amd-numa-linux-arm64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  - name: amd-iommu
+    category: iommu
+    version: 1.0.0
+    description: AMD EPYC IOMMU enabled state and iommu=pt check
+    checks: [amd-iommu]
+    order: 80
+    defaults:
+      fast:
+        defaultDuration: 1m
+      durable:
+        defaultDuration: 5m
+    platforms: [linux/amd64, linux/arm64]
+    assets:
+      linux/amd64:
+        file: snc-plugin-amd-iommu-linux-amd64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+      linux/arm64:
+        file: snc-plugin-amd-iommu-linux-arm64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  - name: sysdisk
+    category: storage
+    version: 1.0.0
+    description: 'System disk checks: identity, capacity, root filesystem usage and SMART health'
+    checks: [sysdisk]
+    order: 90
+    requirements:
+      - name: smartmontools
+        minVersion: 7.0
+        platforms: [linux/amd64, linux/arm64]
+        apt: smartmontools
+        dnf: smartmontools
+    defaults:
+      fast:
+        defaultDuration: 1m
+      durable:
+        defaultDuration: 5m
+    platforms: [linux/amd64, linux/arm64]
+    assets:
+      linux/amd64:
+        file: snc-plugin-sysdisk-linux-amd64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+      linux/arm64:
+        file: snc-plugin-sysdisk-linux-arm64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  - name: datadisk
+    category: storage
+    version: 1.0.0
+    description: 'Data disk checks: discovery/count, capacity, mount and usage, SMART health'
+    checks: [datadisk]
+    order: 100
+    requirements:
+      - name: smartmontools
+        minVersion: 7.0
+        platforms: [linux/amd64, linux/arm64]
+        apt: smartmontools
+        dnf: smartmontools
+    defaults:
+      fast:
+        defaultDuration: 1m
+      durable:
+        defaultDuration: 5m
+    platforms: [linux/amd64, linux/arm64]
+    assets:
+      linux/amd64:
+        file: snc-plugin-datadisk-linux-amd64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+      linux/arm64:
+        file: snc-plugin-datadisk-linux-arm64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  - name: host-baseline
+    category: system
+    version: 1.0.0
+    description: 'Host baseline checks: OS/kernel, time sync, hugepages, swap and optional sysctls'
+    checks: [host-baseline]
+    order: 110
+    defaults:
+      fast:
+        defaultDuration: 1m
+      durable:
+        defaultDuration: 5m
+    platforms: [linux/amd64, linux/arm64]
+    assets:
+      linux/amd64:
+        file: snc-plugin-host-baseline-linux-amd64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+      linux/arm64:
+        file: snc-plugin-host-baseline-linux-arm64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  - name: dmi
+    category: hardware
+    version: 1.0.0
+    description: 'DMI checks: server manufacturer, model and production date/age'
+    checks: [dmi]
+    order: 120
+    requirements:
+      - name: dmidecode
+        minVersion: 3.0
+        platforms: [linux/amd64, linux/arm64]
+        apt: dmidecode
+        dnf: dmidecode
+    defaults:
+      fast:
+        defaultDuration: 1m
+      durable:
+        defaultDuration: 5m
+    platforms: [linux/amd64, linux/arm64]
+    assets:
+      linux/amd64:
+        file: snc-plugin-dmi-linux-amd64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+      linux/arm64:
+        file: snc-plugin-dmi-linux-arm64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  - name: nic-link
+    category: network
+    version: 1.0.0
+    description: 'NIC link checks: enumeration, link state, speed/duplex, MTU and counters (read-only)'
+    checks: [nic-link]
+    order: 130
+    requirements:
+      - name: ethtool
+        minVersion: 5.0
+        platforms: [linux/amd64, linux/arm64]
+        apt: ethtool
+        dnf: ethtool
+    defaults:
+      fast:
+        defaultDuration: 1m
+      durable:
+        defaultDuration: 5m
+    platforms: [linux/amd64, linux/arm64]
+    assets:
+      linux/amd64:
+        file: snc-plugin-nic-link-linux-amd64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+      linux/arm64:
+        file: snc-plugin-nic-link-linux-arm64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  - name: ipmi
+    category: bmc
+    version: 1.0.0
+    description: 'Local IPMI checks: BMC access, sensors, SEL, FRU and chassis status'
+    checks: [ipmi]
+    order: 140
+    requirements:
+      - name: ipmitool
+        minVersion: 1.8.18
+        platforms: [linux/amd64, linux/arm64]
+        apt: ipmitool
+        dnf: ipmitool
+    defaults:
+      fast:
+        defaultDuration: 1m
+      durable:
+        defaultDuration: 5m
+    platforms: [linux/amd64, linux/arm64]
+    assets:
+      linux/amd64:
+        file: snc-plugin-ipmi-linux-amd64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+      linux/arm64:
+        file: snc-plugin-ipmi-linux-arm64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000

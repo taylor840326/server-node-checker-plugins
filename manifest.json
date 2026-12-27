@@ -28,12 +28,42 @@
       "versionPattern": "([0-9]+\\.[0-9]+(\\.[0-9]+)?)"
     },
     "ethtool": {
-      "minVersion": "1.0",
+      "minVersion": "5.0",
       "apt": "ethtool",
       "dnf": "ethtool",
       "epel": false,
       "versionArgs": [
         "--version"
+      ],
+      "versionPattern": "([0-9]+\\.[0-9]+(\\.[0-9]+)?)"
+    },
+    "smartmontools": {
+      "minVersion": "7.0",
+      "apt": "smartmontools",
+      "dnf": "smartmontools",
+      "epel": false,
+      "versionArgs": [
+        "--version"
+      ],
+      "versionPattern": "([0-9]+\\.[0-9]+(\\.[0-9]+)?)"
+    },
+    "dmidecode": {
+      "minVersion": "3.0",
+      "apt": "dmidecode",
+      "dnf": "dmidecode",
+      "epel": false,
+      "versionArgs": [
+        "--version"
+      ],
+      "versionPattern": "([0-9]+\\.[0-9]+(\\.[0-9]+)?)"
+    },
+    "ipmitool": {
+      "minVersion": "1.8.18",
+      "apt": "ipmitool",
+      "dnf": "ipmitool",
+      "epel": false,
+      "versionArgs": [
+        "-V"
       ],
       "versionPattern": "([0-9]+\\.[0-9]+(\\.[0-9]+)?)"
     }
