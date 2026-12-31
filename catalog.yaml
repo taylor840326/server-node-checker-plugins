@@ -6,7 +6,7 @@ apiVersion: snc/v1
 kind: PluginCatalog
 protocolVersion: 1
 minSncVersion: v0.6.0
-releaseTag: plugins-v0.1.9
+releaseTag: plugins-v0.1.10
 plugins:
   - name: connectivity
     category: preflight
@@ -18,10 +18,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-connectivity-linux-amd64
-        sha256: 250dc54da3a523dc5b807c81bc40613687eb67a09845e43d1aa9f4e70105671c
+        sha256: 6a66d23ef316a618175a9d76c6cc401535f7ad3126dc1f3b1361b8c0f7e26a76
       linux/arm64:
         file: snc-plugin-connectivity-linux-arm64
-        sha256: 0e5c26f99b79c1dede21d0caa1af80de8aa637ac07f6535ec83c31406e57323c
+        sha256: 34f2cb14ac9627ba2690569386c7fdc4e8a0b143263353b13db582d019d552dd
   - name: cpu
     category: cpu
     version: 1.0.0
@@ -63,10 +63,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-cpu-linux-amd64
-        sha256: d439f0db6a906bf063f75e52df8bcf984cce8c69d433f25207cbba45c23f5627
+        sha256: e1f72b97840a8a76c37a7912e5c730caf1248284c805ed82df884b202f14dcd6
       linux/arm64:
         file: snc-plugin-cpu-linux-arm64
-        sha256: 09ada09ce54f701f0dea525293eda571af5ae1665edeaa15dd08bfe7b5b474be
+        sha256: 3a3f5849cddc0d13167534a132ae457806fafedcc72b8c5287b979bd9045407f
   - name: memory
     category: memory
     version: 1.0.2
@@ -112,10 +112,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-memory-linux-amd64
-        sha256: 8d3ec4d0bbc6611950334f5774263dd8915af7ae24f8e83b3ab2d2cf56ed2a9b
+        sha256: 9a00b09148f1988744ff180d3660fb5714e83b8e0a486a479d4a010532c029e8
       linux/arm64:
         file: snc-plugin-memory-linux-arm64
-        sha256: b529a055a9ff2f459ac87f95a071f622fe73d3c43238fd6439916f8521791d23
+        sha256: 530473afc966209f1d654094ba2dc845b66aa700e9da4aedf1b2919c52c8b9d2
   - name: iperf2
     category: network
     version: 2.0.0
@@ -163,10 +163,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-iperf2-linux-amd64
-        sha256: 9102761fe4a28c18309ed98ee9a4ba71a2350aef24b4e264f14827231601f8ef
+        sha256: db51b4a3c0a2c7cac9e13217c14c23fedff3fe313c9ad8a676945231f22fd688
       linux/arm64:
         file: snc-plugin-iperf2-linux-arm64
-        sha256: 0f20a0f8c1ed1b86e2acabb050a8e05d7f4854dee5eac96be5988270d48c124b
+        sha256: 65d49c8aa6a9dd90f8d34c07d562ab359020648dcfbb6c09b0abd311b0107a69
   - name: example
     category: example
     version: 1.0.0
@@ -177,10 +177,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-example-linux-amd64
-        sha256: 33027e779bdd23ce5808c3de78a9b6139f015faa7378ae4e6aa9d91a60104c8b
+        sha256: bc37bb1830218137942d599e86adecb719bfab5b438e44eb1a82fa2bb116d4d5
       linux/arm64:
         file: snc-plugin-example-linux-arm64
-        sha256: 605df09d14b0d9bc10bea921f7982ccc8647ec2f3dedc1b39c44aa9db549cbc5
+        sha256: cb6f5a784d9f379a3a4a7c1b6808046ef93b14c253af8a5d9a52a950c083f189
   - name: amd-cpu
     category: platform
     version: 1.0.0
@@ -196,10 +196,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-amd-cpu-linux-amd64
-        sha256: d2d97d31eeea3d2a4d6e821e0c2028d9564f7229ffa53a3aefcdba83693094bf
+        sha256: 84d146f4a52b97b3d31226fefebb2715637a5ad73c41bb33fc3fa21132a359eb
       linux/arm64:
         file: snc-plugin-amd-cpu-linux-arm64
-        sha256: 484f0d9f34d6fdb83469eabc9d7b9afa91cd78f40968d87ada7b019a96ad01e8
+        sha256: 3dce3ffd8a917bcb10867bc78a4d62d4822283c607bed0aa0fe9cdcf118b1e3a
   - name: amd-memory
     category: memory
     version: 1.0.0
@@ -221,10 +221,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-amd-memory-linux-amd64
-        sha256: 24dca0d59e537a0b49fde1404fde509d1e04fcefd9d6f0800acedaec4d40c6fc
+        sha256: d3ad4b0d5c14cfd24fae92d0e6d433183d5c6b7c72a05e2f2809c2454c813bc1
       linux/arm64:
         file: snc-plugin-amd-memory-linux-arm64
-        sha256: 78c5127e0bba334d0fb083f7f19a1bbe9d57860b8a4800908a5eaf65444ad096
+        sha256: f9f3270acbe62f1433fe43d4c1bdabf6a3c00754e58153474fdc0286cfe70170
   - name: amd-numa
     category: numa
     version: 1.0.0
@@ -240,10 +240,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-amd-numa-linux-amd64
-        sha256: 16ecb8f0379b732184cad50cb2c8b0052ef9d4d1208181fcbd2154f08a58c944
+        sha256: b328d1784a666cc4fe23cad02927cda4129eba939d0a9f5c5d27a8f735587869
       linux/arm64:
         file: snc-plugin-amd-numa-linux-arm64
-        sha256: 5860aedf953d961bbfd927c0a865a4772274c05aa7fd5ab82109f72cacbd2200
+        sha256: 754c8413073c216626b2e11c3ee32a1a0e594cf6e30140f3c73abae410015ca0
   - name: amd-iommu
     category: iommu
     version: 1.0.0
@@ -259,10 +259,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-amd-iommu-linux-amd64
-        sha256: 27c8c4059db884ac372823105b4254c1e170f04dae88648ff68d7989ffcbe86c
+        sha256: f852cb4cae061c77816293e5d1940be778f97c157d83a8b49c52dc39d13e5f1f
       linux/arm64:
         file: snc-plugin-amd-iommu-linux-arm64
-        sha256: a74a55123c386131c947aec883bfbc25d889a205bb617ceb1aeb3a3468ebbb3c
+        sha256: 9e749f303ea2cee9894b7e4fde916e11cf03fedb5b25d480b0287425edfd8a75
   - name: sysdisk
     category: storage
     version: 1.0.0
@@ -284,10 +284,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-sysdisk-linux-amd64
-        sha256: 6453f735cf83866de0eddcbfb03cbfbbc8256e422348206c5e0050332ab443b0
+        sha256: f956bd47213b82226d7276cee929717832972ddb7bc69fa376f419f0ddd634f0
       linux/arm64:
         file: snc-plugin-sysdisk-linux-arm64
-        sha256: 71f33e17757ceb040a3b9c65c590966f52b483db5edf43bd10a5111f4dc85af0
+        sha256: c481f9bcbdbc0b8549e7005ce29ba9f2c2315251429ba142ba7f6cc8d2611beb
   - name: datadisk
     category: storage
     version: 1.1.0
@@ -309,10 +309,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-datadisk-linux-amd64
-        sha256: 5066ad21f9d7c05fe9609147b102d37819a678498b0d26dad64df5feb80c20a3
+        sha256: a6de369537740f626c6d500a20a0bb1e29493b33697e5488504386aef10cde35
       linux/arm64:
         file: snc-plugin-datadisk-linux-arm64
-        sha256: 9efd8d8f46c833cb6d135aa80489e77bce5f5338e936c448cd94487de47962aa
+        sha256: 0ce9966c8eceec452b8442a49633a4fc4827e07e5e7fce8779198af9036b22f0
   - name: host-baseline
     category: system
     version: 1.0.0
@@ -328,10 +328,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-host-baseline-linux-amd64
-        sha256: d9905c163b0e2de792f5887403f39ed437dcf413afeb3b8c4e2a9c37e3ecd1c6
+        sha256: aa779eaccf40954643d04e02c9bd6933a31f0c0adab869894b99076df2b2e422
       linux/arm64:
         file: snc-plugin-host-baseline-linux-arm64
-        sha256: 982e8a1ea822e42924298df8da64739dfc9729938ccf09b05538c779b87c792e
+        sha256: c4a40457b5ce324fe0c3b1351fd50c4ecb5fb4fcf58a6be85cd2b383211253e2
   - name: dmi
     category: hardware
     version: 1.0.0
@@ -353,10 +353,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-dmi-linux-amd64
-        sha256: fda201f1dc52bcf1ccefa865b696b57de9b6a387481593500315cff432de26d6
+        sha256: a4a17f4527fc8ec8893acc2f4128e1ef86a78345cee6a258b96646297d293e8c
       linux/arm64:
         file: snc-plugin-dmi-linux-arm64
-        sha256: 5231b3e0a6ba8b67252f6e52c97838c22c75aad687765344b275df2094c63c51
+        sha256: 2d643fbd01d5c8cd987a74b6187108a142d88a371fd6d3c5b606a927c716ef42
   - name: nic-link
     category: network
     version: 1.1.0
@@ -378,10 +378,10 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-nic-link-linux-amd64
-        sha256: eb7b6c6eb3086161a14b56b98742a61499c3f79e2b6a42d11fb9823f54603ac1
+        sha256: 2ae1d8210c2fec6be18bc072794d774cad5fcf4b664c1e1ff4997623828fd9fd
       linux/arm64:
         file: snc-plugin-nic-link-linux-arm64
-        sha256: b3d9e44332b51042fc5c6739b5fba182054c08caf0f5593a424ff9948e088caa
+        sha256: 4305eb2049a468d81ef53b77472c6e881b1bae51bcf7e61f93fe0d73f8c8ecef
   - name: ipmi
     category: bmc
     version: 1.0.0
@@ -403,7 +403,7 @@ plugins:
     assets:
       linux/amd64:
         file: snc-plugin-ipmi-linux-amd64
-        sha256: beda99def69cc0d0297707336ac3fa167f7c05ee29ed8a9df8981abc05c77847
+        sha256: 90eb611cd2723d811d7bd00fdde1a9c6edb2824f2fe00a2e0578babf5aa225fc
       linux/arm64:
         file: snc-plugin-ipmi-linux-arm64
-        sha256: 14e211a68529c6b2fdd58450c5728866da510acefef1cff9bb2b54a2018e09e6
+        sha256: 54711095085a00b161a00dec82ef5e848cddac7690d4e7a82b7e8da5627355fb
