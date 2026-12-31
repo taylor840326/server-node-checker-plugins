@@ -290,8 +290,8 @@ plugins:
         sha256: baa6cbbb59eb733be491ed4f2cbf7e677e762d28db41a977e2abe62e6dc63d4a
   - name: datadisk
     category: storage
-    version: 1.0.0
-    description: 'Data disk checks: discovery/count, capacity, mount and usage, SMART health'
+    version: 1.1.0
+    description: 'Data disk checks: literal/regex/glob discovery, cross-node count consistency, capacity, mount and usage, SMART health'
     checks: [datadisk]
     order: 100
     requirements:

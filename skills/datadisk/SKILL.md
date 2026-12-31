@@ -22,7 +22,7 @@ Use this skill when a node's **data disks** need inspection: verifying that expe
 
 | Option | Type | Default | Range / allowed values |
 | --- | --- | --- | --- |
-| `devices` | list of strings | `[]` (auto-discover) | Device names; YAML list or comma-separated string via `--check-param`; non-empty disables auto-discovery filtering |
+| `devices` | list of strings | `[]` (auto-discover) | Literal names or anchored regex/glob patterns (e.g. `/dev/sd[a-z]`, `/dev/nvme[0-23]n1`, `/dev/nvme*n1`); YAML list or comma-separated string via `--check-param` |
 | `mountPoints` | list of strings | `[]` (auto-discover) | Mount points (e.g. `/data`); YAML list or comma-separated string via `--check-param` |
 | `minCount` | int | `0` | `>= 0`; fewer discovered disks → `data_discovery` FAIL |
 | `minSizeGiB` | number | `0` | `>= 0`; per-disk capacity floor (`0` = record only) |
@@ -40,7 +40,7 @@ kind: Scenario
 metadata:
   name: storage-baseline
   version: 1.0.0
-  minSncVersion: v0.6.0
+  minSncVersion: v0.6.2
 spec:
   defaultProfile: fast
   profiles:
@@ -51,7 +51,7 @@ spec:
       plugin: datadisk
       enabled: true
       options:
-        devices: [/dev/sdb, /dev/sdc]
+        devices: ["/dev/sd[a-z]", "/dev/nvme*n1"]
         minCount: 2
         minSizeGiB: 500
 ```
@@ -64,7 +64,9 @@ snc check --scenario storage-baseline --scenario-dir ~/snc-scenarios --yes --onl
 
 ### Reading verdicts
 
-- `data_discovery`: PASS when targets resolved and count `>= minCount`; FAIL when any explicit `devices` entry is missing or count `< minCount`; SKIP when auto-discovery finds no non-system disk; ERROR when `lsblk` fails (other data checks then SKIP).
+- `data_discovery`: PASS when targets resolved and count `>= minCount`; FAIL when any explicit `devices` entry matches nothing or count `< minCount`; ERROR when `lsblk` fails (other data checks then SKIP) or a `devices` regex is invalid; SKIP when auto-discovery finds no non-system disk.
+- `devices`: exact literal matches keep prior semantics; otherwise entries are anchored regex **and** shell glob matched against full/kernel/bare aliases of non-root swap-only/virtual-filtered physical data-disk candidates (`/dev/nvme*n1` works as a glob).
+- Cross-node consistency (snc v0.6.2): declares `data_disks`; `data_disks_consistency` PASS when equal, majority mismatch adds WARN findings/verdict only to outlier node(s), tie => all reporting nodes WARN, fewer than two reporting nodes => SKIP.
 - `data_size`: per-disk FAIL when capacity `< minSizeGiB` (with `minSizeGiB > 0`); otherwise PASS.
 - `data_usage`: FAIL on read-only mount (`ro` from `findmnt`) or usage `>= failUsagePercent`, or when explicit `mountPoints` are missing; WARN on usage `>= warnUsagePercent`; SKIP for raw disks with no mounted filesystem; ERROR if `df` fails.
 - `data_smart`: PASS / FAIL / SKIP only; unsupported or unreadable SMART results are SKIP (never ERROR). `data_smart_failed` counts FAILs.
@@ -89,7 +91,7 @@ Detailed docs: [README.md](../../docs/datadisk/README.md) · [README.zh-CN.md](.
 
 | 参数 | 类型 | 默认值 | 范围 / 允许值 |
 | --- | --- | --- | --- |
-| `devices` | 字符串列表 | `[]`（自动发现） | 设备名；YAML 列表或 `--check-param` 逗号分隔字符串；非空时关闭自动发现过滤 |
+| `devices` | 字符串列表 | `[]`（自动发现） | 字面设备名或锚定正则/通配符模式（如 `/dev/sd[a-z]`、`/dev/nvme[0-23]n1`、`/dev/nvme*n1`）；YAML 列表或 `--check-param` 逗号分隔字符串 |
 | `mountPoints` | 字符串列表 | `[]`（自动发现） | 挂载点（如 `/data`）；YAML 列表或 `--check-param` 逗号分隔字符串 |
 | `minCount` | int | `0` | `>= 0`；发现数量少于该值 → `data_discovery` FAIL |
 | `minSizeGiB` | number | `0` | `>= 0`；每盘容量下限（`0` = 仅记录） |
@@ -107,7 +109,7 @@ kind: Scenario
 metadata:
   name: storage-baseline
   version: 1.0.0
-  minSncVersion: v0.6.0
+  minSncVersion: v0.6.2
 spec:
   defaultProfile: fast
   profiles:
@@ -118,7 +120,7 @@ spec:
       plugin: datadisk
       enabled: true
       options:
-        devices: [/dev/sdb, /dev/sdc]
+        devices: ["/dev/sd[a-z]", "/dev/nvme*n1"]
         minCount: 2
         minSizeGiB: 500
 ```
@@ -131,7 +133,9 @@ snc check --scenario storage-baseline --scenario-dir ~/snc-scenarios --yes --onl
 
 ### 如何解读判定
 
-- `data_discovery`：目标解析成功且数量 `>= minCount` 为 PASS；显式 `devices` 缺失或数量不足为 FAIL；自动发现不到非系统盘为 SKIP；`lsblk` 失败为 ERROR（其余数据检查随之 SKIP）。
+- `data_discovery`：目标解析成功且数量 `>= minCount` 为 PASS；显式 `devices` 匹配不到任何设备、或数量不足为 FAIL；`devices` 正则非法或 `lsblk` 失败为 ERROR（`lsblk` 失败时其余数据检查随之 SKIP）；自动发现不到非系统盘为 SKIP。
+- `devices`：字面精确匹配（全路径/内核路径/裸名）沿用旧语义；未精确命中的条目按锚定正则与 shell 通配符匹配非根、非纯 swap、非虚拟的顶层物理数据盘候选的所有别名（`/dev/nvme*n1` 中 `*` 按通配符生效）。模式匹配为空 → `data_discovery` FAIL；正则非法 → ERROR。
+- 跨节点一致性（snc v0.6.2）：声明 `data_disks`；`data_disks_consistency` 在所有节点相同时为 PASS；存在多数值时仅偏离多数的节点收到带 `[节点]` 前缀的 WARN finding 且该节点判定变为 WARN；平票或全不同时所有上报节点 WARN；上报节点少于两个为 SKIP。
 - `data_size`：每盘容量 `< minSizeGiB`（且 `minSizeGiB > 0`）为 FAIL；否则 PASS。
 - `data_usage`：只读挂载（`findmnt` 含 `ro`）、使用率 `>= failUsagePercent`，或显式 `mountPoints` 缺失为 FAIL；使用率 `>= warnUsagePercent` 为 WARN；裸盘无挂载文件系统为 SKIP；`df` 失败为 ERROR。
 - `data_smart`：只会产生 PASS / FAIL / SKIP；不支持或不可读的 SMART 结果一律 SKIP（从不是 ERROR）。指标 `data_smart_failed` 统计 FAIL 次数。

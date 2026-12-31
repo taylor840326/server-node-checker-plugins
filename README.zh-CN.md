@@ -4,7 +4,7 @@
 
 [snc（server-node-checker）](https://github.com/taylor840326/server-node-checker) 的官方插件仓库。
 
-Release 二进制：[plugins-v0.1.8](https://github.com/taylor840326/server-node-checker-plugins/releases/tag/plugins-v0.1.8)
+Release 二进制：[plugins-v0.1.9](https://github.com/taylor840326/server-node-checker-plugins/releases/tag/plugins-v0.1.9)
 （全部 15 个插件的 `snc-plugin-<name>-linux-{amd64,arm64}` + `SHA256SUMS`）。
 `snc` 默认预置 `official` 仓库；执行一次 `snc plugins update --yes` 即可下载并校验这些二进制。
 
@@ -37,7 +37,7 @@ scripts/build-stress-ng.sh   Linux 静态 stress-ng 构建脚本（工具发布�
 | amd-numa | 1.0.0 | AMD EPYC NPS、L3 作为 NUMA、HCA 亲和性与 PCIe NUMA 扫描 |
 | amd-iommu | 1.0.0 | AMD EPYC IOMMU 状态与 iommu=pt |
 | sysdisk | 1.0.0 | 系统盘身份/容量/使用率/SMART |
-| datadisk | 1.0.0 | 数据盘发现/数量/容量/挂载/使用率/SMART |
+| datadisk | 1.1.0 | 数据盘发现（字面/正则/通配符）、跨节点数量一致性、容量/挂载/使用率/SMART |
 | host-baseline | 1.0.0 | OS/内核、时间同步、大页、swap、可选 sysctl |
 | dmi | 1.0.0 | 服务器厂商、型号、生产日期/年限 |
 | nic-link | 1.1.0 | 网卡枚举、链路、速率/双工、MTU、计数器；显式支持 bond/VLAN/veth 名称 |

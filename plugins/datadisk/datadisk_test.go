@@ -112,3 +112,105 @@ func TestDataDiskSMARTFail(t *testing.T) {
 		t.Fatalf("findings=%+v metrics=%v", d.Findings, d.Metrics)
 	}
 }
+
+const nvmeLSBLK = `{"blockdevices":[
+{"name":"/dev/nvme0n1","kname":"/dev/nvme0n1","size":214748364800,"type":"disk","mountpoint":null,"fstype":null,"model":"RootNVMe","serial":"R0","rota":false,"log_sec":512,"phy_sec":4096,"children":[{"name":"/dev/nvme0n1p1","kname":"/dev/nvme0n1p1","size":214700000000,"type":"part","mountpoint":"/","fstype":"xfs","pkname":"/dev/nvme0n1"}]},
+{"name":"/dev/nvme1n1","kname":"/dev/nvme1n1","size":1073741824000,"type":"disk","mountpoint":null,"fstype":null,"model":"DataNVMe1","serial":"N1","rota":false,"log_sec":512,"phy_sec":4096,"children":[{"name":"/dev/nvme1n1p1","kname":"/dev/nvme1n1p1","size":1073000000000,"type":"part","mountpoint":"/data","fstype":"xfs","pkname":"/dev/nvme1n1"}]},
+{"name":"/dev/nvme2n1","kname":"/dev/nvme2n1","size":1073741824000,"type":"disk","mountpoint":null,"fstype":null,"model":"DataNVMe2","serial":"N2","rota":false,"log_sec":512,"phy_sec":4096},
+{"name":"/dev/nvme3n1","kname":"/dev/nvme3n1","size":1073741824000,"type":"disk","mountpoint":null,"fstype":null,"model":"DataNVMe3","serial":"N3","rota":false,"log_sec":512,"phy_sec":4096},
+{"name":"/dev/loop0","kname":"/dev/loop0","size":1073741824,"type":"loop","mountpoint":null,"fstype":null,"model":"","serial":"","pkname":"","rota":false,"log_sec":512,"phy_sec":512}
+]}`
+
+func fakeDataDiskRun(lsblk string) func(cmd string, opts node.RunOptions) node.Result {
+	return func(cmd string, opts node.RunOptions) node.Result {
+		switch {
+		case strings.Contains(cmd, "lsblk -J"):
+			return node.Result{Stdout: lsblk}
+		case strings.Contains(cmd, "df -P -B1 /data"):
+			return node.Result{Stdout: "Filesystem 1B-blocks Used Available Capacity Mounted on\n/dev/nvme1n1p1 1073000000000 536500000000 536500000000 50% /data\n"}
+		case strings.Contains(cmd, "findmnt") && strings.Contains(cmd, "OPTIONS"):
+			return node.Result{Stdout: "rw,relatime\n"}
+		case strings.Contains(cmd, "smartctl"):
+			return node.Result{Stdout: "SMART overall-health self-assessment test result: PASSED\n"}
+		}
+		return node.Result{}
+	}
+}
+
+func TestDataDiskRegexSelectsOnlyDataDisks(t *testing.T) {
+	cases := []struct {
+		name    string
+		pattern string
+		want    float64
+	}{
+		{"sd-range-excludes-root", "/dev/sd[a-z]", 1},
+		{"nvme-wildcard-excludes-root", "/dev/nvme*n1", 3},
+		{"nvme-class", "/dev/nvme[0-23]n1", 3},
+		{"nvme-explicit-range", "/dev/nvme[1-3]n1", 3},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			lsblk := dataLSBLK
+			if strings.Contains(tc.pattern, "nvme") {
+				lsblk = nvmeLSBLK
+			}
+			d := collectDataDisk(t, map[string]any{"devices": []string{tc.pattern}}, fakeDataDiskRun(lsblk))
+			v := verdicts(d.Findings)
+			if v["data_discovery"] != plugin.Pass {
+				t.Fatalf("discovery verdict=%v findings=%+v", v["data_discovery"], d.Findings)
+			}
+			if d.Metrics["data_disks"] != tc.want {
+				t.Fatalf("data_disks=%v want %v; findings=%+v", d.Metrics["data_disks"], tc.want, d.Findings)
+			}
+			if len(d.Consistency) != 1 || d.Consistency[0].Metric != "data_disks" || d.Consistency[0].Label != "data disk count" {
+				t.Fatalf("consistency=%+v", d.Consistency)
+			}
+		})
+	}
+}
+
+func TestDataDiskRegexUnmatchedFails(t *testing.T) {
+	d := collectDataDisk(t, map[string]any{"devices": []string{"/dev/vd[a-z]"}}, fakeDataDiskRun(nvmeLSBLK))
+	v := verdicts(d.Findings)
+	if v["data_discovery"] != plugin.Fail {
+		t.Fatalf("unmatched pattern should FAIL, findings=%+v", d.Findings)
+	}
+	var msg string
+	for _, f := range d.Findings {
+		if f.Metric == "data_discovery" {
+			msg = f.Message
+		}
+	}
+	if !strings.Contains(msg, "explicit device patterns matched nothing") || !strings.Contains(msg, "/dev/vd[a-z]") {
+		t.Fatalf("message=%q", msg)
+	}
+	if len(d.Consistency) != 1 {
+		t.Fatalf("consistency rule should still be reported after discovery, got %+v", d.Consistency)
+	}
+}
+
+func TestDataDiskInvalidRegexErrors(t *testing.T) {
+	exec := &checktest.FakeExec{RunFn: func(argv []string, opts node.RunOptions) (node.Result, error) {
+		return node.Result{Stdout: dataLSBLK}, nil
+	}}
+	_, err := New().Collect(context.Background(), checktest.Env(exec, map[string]any{"devices": []string{"/dev/nvme[unterminated"}}))
+	if err == nil || !strings.Contains(err.Error(), "invalid devices pattern") {
+		t.Fatalf("invalid regex error=%v", err)
+	}
+}
+
+func TestDataDiskLiteralStillMatchesBareName(t *testing.T) {
+	d := collectDataDisk(t, map[string]any{"devices": []string{"sdb"}}, fakeDataDiskRun(dataLSBLK))
+	if d.Metrics["data_disks"] != 1 || verdicts(d.Findings)["data_discovery"] != plugin.Pass {
+		t.Fatalf("metrics=%v findings=%+v", d.Metrics, d.Findings)
+	}
+}
+
+func TestDataDiskRegexAutoFakeDataRun(t *testing.T) {
+	// Ensure the shared fake run handles all smartctl/df/findmnt calls made by
+	// the suite without unexpected calls.
+	d := collectDataDisk(t, map[string]any{"devices": []string{"/dev/nvme[1-3]n1"}}, fakeDataDiskRun(nvmeLSBLK))
+	if verdicts(d.Findings)["data_smart"] != plugin.Pass {
+		t.Fatalf("findings=%+v", d.Findings)
+	}
+}

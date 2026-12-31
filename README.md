@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 Official plugin repository for [snc (server-node-checker)](https://github.com/taylor840326/server-node-checker).
 
-Release binaries: [plugins-v0.1.8](https://github.com/taylor840326/server-node-checker-plugins/releases/tag/plugins-v0.1.8)
+Release binaries: [plugins-v0.1.9](https://github.com/taylor840326/server-node-checker-plugins/releases/tag/plugins-v0.1.9)
 (`snc-plugin-<name>-linux-{amd64,arm64}` for all 15 plugins + `SHA256SUMS`).
 `snc` ships with the `official` repository pre-registered; run `snc plugins update --yes` once to download and verify these binaries.
 
@@ -40,7 +40,7 @@ scripts/build-stress-ng.sh   static Linux stress-ng build (tools release)
 | amd-numa | 1.0.0 | AMD EPYC NPS, L3 as NUMA, HCA affinity and PCIe NUMA scan |
 | amd-iommu | 1.0.0 | AMD EPYC IOMMU state and iommu=pt |
 | sysdisk | 1.0.0 | system disk identity/capacity/usage/SMART |
-| datadisk | 1.0.0 | data disk discovery/count/capacity/mount/usage/SMART |
+| datadisk | 1.1.0 | data disk discovery (literal/regex/glob), cross-node count consistency, capacity/mount/usage/SMART |
 | host-baseline | 1.0.0 | OS/kernel, time sync, hugepages, swap, optional sysctls |
 | dmi | 1.0.0 | server manufacturer, model, production date/age |
 | nic-link | 1.1.0 | NIC enumeration, link, speed/duplex, MTU, counters; explicit bond/VLAN/veth names |

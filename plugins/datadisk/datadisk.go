@@ -17,8 +17,8 @@ import (
 var Descriptor = plugin.Descriptor{
 	Name:        "datadisk",
 	Category:    "storage",
-	Version:     "1.0.0",
-	Description: "Data disk checks: discovery/count, capacity, mount and usage, SMART health",
+	Version:     "1.1.0",
+	Description: "Data disk checks: literal/regex discovery, cross-node count consistency, capacity, mount and usage, SMART health",
 	Checks:      []string{"datadisk"},
 	Requirements: []plugin.Requirement{{
 		Name: "smartmontools", MinVersion: "7.0",
@@ -44,7 +44,7 @@ func init() { plugin.Register(New) }
 
 // Describe renders the planned inspection.
 func (p *Plugin) Describe(_ map[string]any, _ time.Duration) string {
-	return "lsblk/data disks · capacity · mount usage · smartctl -H"
+	return "lsblk/data disks (names/regex) · count consistency · capacity · mount usage · smartctl -H"
 }
 
 type diskEntry struct {
@@ -139,6 +139,10 @@ func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, err
 	if warnUsage <= 0 || failUsage <= 0 || failUsage > 100 || warnUsage > failUsage {
 		return plugin.Data{}, fmt.Errorf("datadisk: usage thresholds must satisfy 0 < warnUsagePercent <= failUsagePercent <= 100")
 	}
+	devicePatterns, err := compileDevicePatterns(devicesOpt)
+	if err != nil {
+		return plugin.Data{}, fmt.Errorf("datadisk: invalid devices pattern: %w", err)
+	}
 
 	metrics := map[string]float64{"data_disks": 0, "data_smart_failed": 0, "data_usage_max_percent": 0}
 	devs, err := check.ListBlockDevices(ctx, env)
@@ -161,7 +165,9 @@ func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, err
 	explicit := len(devicesOpt) > 0 || len(mountPointsOpt) > 0
 	entries := map[string]*diskEntry{}
 	missingDevices := []string{}
+	missingPatterns := []string{}
 	missingMounts := []string{}
+	consistency := []plugin.ConsistencyRule{{Metric: "data_disks", Label: "data disk count"}}
 
 	addEntry := func(d check.BlockDevice) *diskEntry {
 		pd, ok := check.ParentDisk(devs, d)
@@ -190,12 +196,8 @@ func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, err
 	}
 
 	if explicit {
-		for _, devName := range devicesOpt {
-			d, ok := check.FindByName(devs, devName)
-			if !ok {
-				missingDevices = append(missingDevices, devName)
-				continue
-			}
+		regexCandidates := regexCandidateDisks(devs, rootDiskName)
+		addMatchedDevice := func(d check.BlockDevice) {
 			e := addEntry(d)
 			if mp := check.DeviceMountpoint(d); mp != "" {
 				addMount(e, mp)
@@ -203,6 +205,32 @@ func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, err
 				for _, mp := range dataMounts(d) {
 					addMount(e, mp)
 				}
+			}
+		}
+		for i, rawSpec := range devicesOpt {
+			spec := strings.TrimSpace(rawSpec)
+			// Preserve the existing literal semantics first (full path,
+			// kernel name or bare name). A literal entry therefore never
+			// expands as a regex. Only an entry with no literal match is
+			// evaluated as an anchored regex pattern.
+			matched := matchLiteralDevices(devs, spec)
+			if len(matched) > 0 {
+				for _, d := range matched {
+					addMatchedDevice(d)
+				}
+				continue
+			}
+			matched = matchPatternDevices(regexCandidates, devicePatterns[i])
+			if len(matched) > 0 {
+				for _, d := range matched {
+					addMatchedDevice(d)
+				}
+				continue
+			}
+			if isRegexSpec(spec) {
+				missingPatterns = append(missingPatterns, spec)
+			} else {
+				missingDevices = append(missingDevices, spec)
 			}
 		}
 		for _, mp := range mountPointsOpt {
@@ -242,11 +270,14 @@ func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, err
 	if len(missingDevices) > 0 {
 		discoveryMsg += "; explicit devices not found: " + strings.Join(missingDevices, ", ")
 	}
+	if len(missingPatterns) > 0 {
+		discoveryMsg += "; explicit device patterns matched nothing: " + strings.Join(missingPatterns, ", ")
+	}
 	if len(missingMounts) > 0 {
 		discoveryMsg += "; explicit mountpoints not found: " + strings.Join(missingMounts, ", ")
 	}
 	switch {
-	case len(missingDevices) > 0:
+	case len(missingDevices) > 0 || len(missingPatterns) > 0:
 		findings = append(findings, check.Fail("data_discovery", fmt.Sprintf(">= %d data disks, all explicit targets exist", minCount), discoveryMsg))
 	case !explicit && len(paths) == 0:
 		findings = append(findings, check.Skip("data_discovery", "non-system data disks discovered", "no non-system physical data disk discovered"))
@@ -265,7 +296,7 @@ func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, err
 		for _, metric := range []string{"data_size", "data_usage", "data_smart"} {
 			findings = append(findings, check.Skip(metric, "data disk check", "no data disks discovered"))
 		}
-		return plugin.Data{Metrics: metrics, Findings: findings, Evidence: discoveryMsg}, nil
+		return plugin.Data{Metrics: metrics, Findings: findings, Evidence: discoveryMsg, Consistency: consistency}, nil
 	}
 
 	evidence := []string{discoveryMsg}
@@ -347,7 +378,7 @@ func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, err
 	}
 	metrics["data_smart_failed"] = float64(smartFailed)
 	metrics["data_usage_max_percent"] = float64(maxUsage)
-	return plugin.Data{Metrics: metrics, Findings: findings, Evidence: strings.Join(evidence, "\n")}, nil
+	return plugin.Data{Metrics: metrics, Findings: findings, Evidence: strings.Join(evidence, "\n"), Consistency: consistency}, nil
 }
 
 func nonEmpty(vals ...string) string {
