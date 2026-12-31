@@ -9,7 +9,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"reflect"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -24,7 +26,7 @@ import (
 var Descriptor = plugin.Descriptor{
 	Name:        "iperf2",
 	Category:    "network",
-	Version:     "1.1.0",
+	Version:     "2.0.0",
 	Description: "Ethernet full-mesh throughput check using iperf2 and ethtool",
 	Checks:      []string{"iperf2"},
 	Pairwise:    true,
@@ -72,8 +74,12 @@ func (p *Plugin) Describe(options map[string]any, _ time.Duration) string {
 	if pairMode == "" {
 		pairMode = "same-device"
 	}
-	if pairMode == "cross-device" && len(nics) == 0 {
-		nicLabel = "all configured NICs"
+	if nicLabel == "" {
+		if pairMode == "cross-device" {
+			nicLabel = "all configured NICs"
+		} else {
+			nicLabel = "nics"
+		}
 	}
 	port := optionInt(options, "port", 5001)
 	streams := optionInt(options, "streams", 32)
@@ -82,16 +88,40 @@ func (p *Plugin) Describe(options map[string]any, _ time.Duration) string {
 }
 
 func optionNics(options map[string]any) []string {
-	if list, ok, err := plugin.OptionStrings(options, "nics"); err == nil && ok && len(list) > 0 {
-		return list
-	}
-	if nic := plugin.OptionString(options, "nic"); nic != "" {
-		return []string{nic}
-	}
-	if mode := strings.TrimSpace(plugin.OptionString(options, "pairMode")); mode == "cross-device" {
+	raw, ok := options["nics"]
+	if !ok || raw == nil {
 		return nil
 	}
-	return []string{"eth0"}
+	rv := reflect.ValueOf(raw)
+	if rv.Kind() != reflect.Map {
+		return nil
+	}
+	names := map[string]bool{}
+	for _, nodeKey := range rv.MapKeys() {
+		nodeValue := rv.MapIndex(nodeKey)
+		for nodeValue.IsValid() && (nodeValue.Kind() == reflect.Interface || nodeValue.Kind() == reflect.Pointer) {
+			if nodeValue.IsNil() {
+				nodeValue = reflect.Value{}
+				break
+			}
+			nodeValue = nodeValue.Elem()
+		}
+		if !nodeValue.IsValid() || nodeValue.Kind() != reflect.Map {
+			continue
+		}
+		for _, nicKey := range nodeValue.MapKeys() {
+			name := strings.TrimSpace(fmt.Sprint(nicKey.Interface()))
+			if name != "" {
+				names[name] = true
+			}
+		}
+	}
+	out := make([]string, 0, len(names))
+	for name := range names {
+		out = append(out, name)
+	}
+	sort.Strings(out)
+	return out
 }
 
 func optionInt(options map[string]any, key string, def int) int {

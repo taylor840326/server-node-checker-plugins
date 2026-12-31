@@ -127,10 +127,16 @@ func TestParseIperfSumMbps(t *testing.T) {
 
 func TestDescribe(t *testing.T) {
 	got := New().(plugin.Describer).Describe(nil, time.Minute)
-	if !strings.Contains(got, "iperf -i1 -s") || !strings.Contains(got, "eth0") || !strings.Contains(got, "port 5001") || !strings.Contains(got, "-P 32") {
+	if !strings.Contains(got, "iperf -i1 -s") || !strings.Contains(got, "nics") || !strings.Contains(got, "port 5001") || !strings.Contains(got, "-P 32") {
 		t.Errorf("Describe = %q", got)
 	}
-	got = New().(plugin.Describer).Describe(map[string]any{"nics": []string{"eth0", "eth1"}, "port": 5201, "streams": 8}, time.Minute)
+	got = New().(plugin.Describer).Describe(map[string]any{
+		"nics": map[string]any{
+			"snc-01": map[string]any{"eth1": "10.25.8.11", "eth0": "10.24.8.11"},
+			"snc-02": map[string]any{"eth0": "10.24.8.12", "eth1": "10.25.8.12"},
+		},
+		"port": 5201, "streams": 8,
+	}, time.Minute)
 	if !strings.Contains(got, "eth0,eth1") || !strings.Contains(got, "port 5201") || !strings.Contains(got, "-P 8") {
 		t.Errorf("Describe options = %q", got)
 	}

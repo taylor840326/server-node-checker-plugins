@@ -118,8 +118,8 @@ plugins:
         sha256: b529a055a9ff2f459ac87f95a071f622fe73d3c43238fd6439916f8521791d23
   - name: iperf2
     category: network
-    version: 1.1.0
-    description: Ethernet throughput check using iperf2 and ethtool (same-device or cross-device pairs)
+    version: 2.0.0
+    description: Ethernet throughput check using iperf2 and ethtool (same-device or cross-device pairs; nested options.nics node-NIC-address map)
     checks: [iperf2]
     order: 40
     pairwise: true
