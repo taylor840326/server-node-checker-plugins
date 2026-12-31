@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 Official plugin repository for [snc (server-node-checker)](https://github.com/taylor840326/server-node-checker).
 
-Release binaries: [plugins-v0.1.7](https://github.com/taylor840326/server-node-checker-plugins/releases/tag/plugins-v0.1.7)
+Release binaries: [plugins-v0.1.8](https://github.com/taylor840326/server-node-checker-plugins/releases/tag/plugins-v0.1.8)
 (`snc-plugin-<name>-linux-{amd64,arm64}` for all 15 plugins + `SHA256SUMS`).
 `snc` ships with the `official` repository pre-registered; run `snc plugins update --yes` once to download and verify these binaries.
 
@@ -43,7 +43,7 @@ scripts/build-stress-ng.sh   static Linux stress-ng build (tools release)
 | datadisk | 1.0.0 | data disk discovery/count/capacity/mount/usage/SMART |
 | host-baseline | 1.0.0 | OS/kernel, time sync, hugepages, swap, optional sysctls |
 | dmi | 1.0.0 | server manufacturer, model, production date/age |
-| nic-link | 1.0.0 | NIC enumeration, link, speed/duplex, MTU, counters |
+| nic-link | 1.1.0 | NIC enumeration, link, speed/duplex, MTU, counters; explicit bond/VLAN/veth names |
 | ipmi | 1.0.0 | local IPMI BMC access, sensors, SEL, FRU, chassis |
 
 The four `amd-*` plugins are used by the `amd-epyc` scenario in the

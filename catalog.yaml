@@ -359,8 +359,8 @@ plugins:
         sha256: c1e6af9da07482d7eae1ad7a5974d9fa047ba24f161fb5b315c6d5d86c5f06fd
   - name: nic-link
     category: network
-    version: 1.0.0
-    description: 'NIC link checks: enumeration, link state, speed/duplex, MTU and counters (read-only)'
+    version: 1.1.0
+    description: 'NIC link checks with bond/VLAN/veth explicit names: enumeration, link state, speed/duplex, MTU and counters (read-only)'
     checks: [nic-link]
     order: 130
     requirements:

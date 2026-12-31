@@ -1,5 +1,7 @@
-// Package niclink implements physical NIC enumeration, link state, negotiated
-// speed/duplex, MTU and counter evidence checks. It generates no traffic.
+// Package niclink implements NIC enumeration, link state, negotiated
+// speed/duplex, MTU and counter evidence checks. Auto-discovery enumerates
+// physical non-loopback NICs; an explicit nics list may also name bond, veth
+// and VLAN interfaces. It generates no traffic.
 package niclink
 
 import (
@@ -19,8 +21,8 @@ import (
 var Descriptor = plugin.Descriptor{
 	Name:        "nic-link",
 	Category:    "network",
-	Version:     "1.0.0",
-	Description: "NIC link checks: enumeration, link state, speed/duplex, MTU and counters (read-only)",
+	Version:     "1.1.0",
+	Description: "NIC link checks with bond/VLAN/veth explicit names: enumeration, link state, speed/duplex, MTU and counters (read-only)",
 	Checks:      []string{"nic-link"},
 	Requirements: []plugin.Requirement{{
 		Name: "ethtool", MinVersion: "5.0",
@@ -100,6 +102,93 @@ func parseCounters(out string) (map[string]int64, []string) {
 	return counters, lines
 }
 
+// normalizeNICName returns the kernel-facing interface name for a user-supplied
+// name. Display names such as "veth0@if12" keep only the part before "@";
+// bond, plain and VLAN names are returned trimmed as entered.
+func normalizeNICName(nic string) string {
+	nic = strings.TrimSpace(nic)
+	if i := strings.Index(nic, "@"); i >= 0 {
+		return nic[:i]
+	}
+	return nic
+}
+
+// ethtoolCandidates returns the interfaces to probe for speed/duplex, matching
+// iperf2's behavior: the normalized interface first, then, for VLAN-style names
+// with numeric suffixes (eth0.100.200), each parent by stripping one suffix.
+func ethtoolCandidates(nic string) []string {
+	base := normalizeNICName(nic)
+	out := []string{base}
+	seen := map[string]bool{base: true}
+	cur := base
+	for {
+		idx := strings.LastIndex(cur, ".")
+		if idx <= 0 || idx == len(cur)-1 {
+			break
+		}
+		suffix := cur[idx+1:]
+		allDigits := true
+		for i := 0; i < len(suffix); i++ {
+			if suffix[i] < '0' || suffix[i] > '9' {
+				allDigits = false
+				break
+			}
+		}
+		if !allDigits {
+			break
+		}
+		parent := cur[:idx]
+		if !seen[parent] {
+			out = append(out, parent)
+			seen[parent] = true
+		}
+		cur = parent
+	}
+	return out
+}
+
+// probeLinkInfo reads link state from ethtool on the actual interface. Speed
+// and duplex may fall back to VLAN parent candidates when the interface itself
+// does not report them (for example Speed: Unknown! on a VLAN subinterface).
+// The returned source is empty when no fallback candidate contributed.
+func probeLinkInfo(ctx context.Context, env *plugin.Env, nic string) (ethtoolInfo, string) {
+	info := ethtoolInfo{Duplex: "unknown"}
+	res, err := check.Run(ctx, env, []string{"ethtool", nic}, false)
+	if err == nil && res.ExitCode == 0 {
+		info = parseEthtool(res.Stdout)
+	}
+	if info.SpeedOK && info.Duplex != "" && info.Duplex != "unknown" {
+		return info, ""
+	}
+	source := ""
+	for _, cand := range ethtoolCandidates(nic) {
+		if cand == nic {
+			continue
+		}
+		cres, cerr := check.Run(ctx, env, []string{"ethtool", cand}, false)
+		if cerr != nil || cres.ExitCode != 0 {
+			continue
+		}
+		ci := parseEthtool(cres.Stdout)
+		changed := false
+		if !info.SpeedOK && ci.SpeedOK {
+			info.SpeedGbps, info.SpeedOK = ci.SpeedGbps, true
+			changed = true
+		}
+		if (info.Duplex == "" || info.Duplex == "unknown") && ci.Duplex != "" && ci.Duplex != "unknown" {
+			info.Duplex = ci.Duplex
+			changed = true
+		}
+		if changed && source == "" {
+			source = cand
+		}
+		if info.SpeedOK && info.Duplex != "" && info.Duplex != "unknown" {
+			break
+		}
+	}
+	return info, source
+}
+
 const autoDiscoverScript = `
 if [ ! -d /sys/class/net ]; then
   echo "NET_DIR_MISSING"
@@ -135,7 +224,7 @@ echo "STATE|$op|$car|$mtu"
 
 // Collect performs the NIC checks.
 func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, error) {
-	nicsOpt, err := check.StringsOption(env.Options, "nics", nil)
+	nicsRaw, err := check.StringsOption(env.Options, "nics", nil)
 	if err != nil {
 		return plugin.Data{}, fmt.Errorf("nic-link: %w", err)
 	}
@@ -155,14 +244,28 @@ func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, err
 	evidence := []string{}
 	nics := []string{}
 	missing := []string{}
-	explicit := len(nicsOpt) > 0
+	explicit := len(nicsRaw) > 0
+	requested := make([]string, 0, len(nicsRaw))
+	seenRequested := map[string]bool{}
+	for _, raw := range nicsRaw {
+		kernelName := normalizeNICName(raw)
+		if kernelName == "" {
+			missing = append(missing, strings.TrimSpace(raw))
+			continue
+		}
+		if seenRequested[kernelName] {
+			continue
+		}
+		seenRequested[kernelName] = true
+		requested = append(requested, kernelName)
+	}
 
 	var res = struct {
 		stdout, stderr string
 		exitCode       int
 	}{}
-	if explicit {
-		r, rerr := check.RunShell(ctx, env, explicitScript, false, nicsOpt...)
+	if explicit && len(requested) > 0 {
+		r, rerr := check.RunShell(ctx, env, explicitScript, false, requested...)
 		if rerr != nil {
 			msg := "NIC discovery failed: " + rerr.Error()
 			return plugin.Data{Metrics: metrics, Findings: []plugin.Finding{
@@ -173,7 +276,7 @@ func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, err
 			}, Evidence: msg}, nil
 		}
 		res.stdout, res.stderr, res.exitCode = r.Stdout, r.Stderr, r.ExitCode
-	} else {
+	} else if !explicit {
 		r, rerr := check.RunShell(ctx, env, autoDiscoverScript, false)
 		if rerr != nil || r.ExitCode != 0 {
 			msg := fmt.Sprintf("NIC discovery failed: %v %s", rerr, check.FirstNonEmpty(r.Stderr))
@@ -195,7 +298,6 @@ func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, err
 			check.Skip("nic_mtu", "MTU", "NIC discovery failed"),
 		}, Evidence: msg}, nil
 	}
-	netDirMissing := strings.Contains(res.stdout, "NET_DIR_MISSING")
 	for _, l := range check.Lines(res.stdout) {
 		parts := strings.Split(l, "|")
 		switch parts[0] {
@@ -212,14 +314,14 @@ func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, err
 	sort.Strings(nics)
 	metrics["nic_count"] = float64(len(nics))
 
-	if len(missing) > 0 {
-		findings = append(findings, check.Fail("nic_enumeration", "all explicit NICs exist",
-			"explicit NIC(s) not found: "+strings.Join(missing, ", ")))
-	}
-	if netDirMissing || len(nics) == 0 {
-		if !explicit {
+	sort.Strings(missing)
+	if len(nics) == 0 {
+		if len(missing) > 0 {
+			findings = append(findings, check.Fail("nic_enumeration", "all explicit NICs exist",
+				"explicit NIC(s) not found: "+strings.Join(missing, ", ")))
+		} else if !explicit {
 			findings = append(findings, check.Skip("nic_enumeration", "physical NICs discovered", "no physical non-loopback NIC found"))
-		} else if len(missing) == 0 {
+		} else {
 			findings = append(findings, check.Skip("nic_enumeration", "physical NICs discovered", "no NIC found"))
 		}
 		findings = append(findings,
@@ -229,10 +331,13 @@ func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, err
 		)
 		return plugin.Data{Metrics: metrics, Findings: findings, Evidence: "no NIC found"}, nil
 	}
-	if len(missing) == 0 {
-		findings = append(findings, check.Pass("nic_enumeration", "physical NICs discovered", "NIC(s): "+strings.Join(nics, ", ")))
+	if len(missing) > 0 {
+		findings = append(findings, check.Fail("nic_enumeration", "all explicit NICs exist",
+			"explicit NIC(s) not found: "+strings.Join(missing, ", ")+"; found NIC(s): "+strings.Join(nics, ", ")))
+	} else if explicit {
+		findings = append(findings, check.Pass("nic_enumeration", "all explicit NICs exist", "NIC(s): "+strings.Join(nics, ", ")))
 	} else {
-		findings = append(findings, check.Pass("nic_enumeration", "physical NICs discovered", "found NIC(s): "+strings.Join(nics, ", ")))
+		findings = append(findings, check.Pass("nic_enumeration", "physical NICs discovered", "NIC(s): "+strings.Join(nics, ", ")))
 	}
 
 	upCount := 0
@@ -247,12 +352,11 @@ func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, err
 				}
 			}
 		}
-		ethRes, ethErr := check.Run(ctx, env, []string{"ethtool", nic}, false)
-		ethOut := ""
-		if ethErr == nil && ethRes.ExitCode == 0 {
-			ethOut = ethRes.Stdout
+		info, speedSource := probeLinkInfo(ctx, env, nic)
+		speedNote := ""
+		if speedSource != "" {
+			speedNote = fmt.Sprintf(" (speed/duplex via %s)", speedSource)
 		}
-		info := parseEthtool(ethOut)
 
 		// NIC-2 link state.
 		linkUp := strings.EqualFold(operstate, "up") && (carrier == "1" || info.Link == "yes")
@@ -276,16 +380,16 @@ func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, err
 		switch {
 		case info.SpeedOK && minSpeed > 0 && info.SpeedGbps < minSpeed:
 			findings = append(findings, check.NumFail("nic_speed", info.SpeedGbps, expectedSpeed,
-				fmt.Sprintf("%s: speed %.2f Gbps below minSpeedGbps=%.2f", nic, info.SpeedGbps, minSpeed)))
+				fmt.Sprintf("%s: speed %.2f Gbps below minSpeedGbps=%.2f%s", nic, info.SpeedGbps, minSpeed, speedNote)))
 		case !info.SpeedOK:
 			findings = append(findings, check.Warn("nic_speed", expectedSpeed,
 				fmt.Sprintf("%s: speed unknown (ethtool output unavailable or Unknown!)", nic)))
 		case strings.EqualFold(info.Duplex, "half"):
 			findings = append(findings, check.NumWarn("nic_speed", info.SpeedGbps, "full duplex",
-				fmt.Sprintf("%s: speed %.2f Gbps but duplex is half", nic, info.SpeedGbps)))
+				fmt.Sprintf("%s: speed %.2f Gbps but duplex is half%s", nic, info.SpeedGbps, speedNote)))
 		default:
 			findings = append(findings, check.NumPass("nic_speed", info.SpeedGbps, expectedSpeed,
-				fmt.Sprintf("%s: speed %.2f Gbps duplex %s", nic, info.SpeedGbps, nonEmpty(info.Duplex))))
+				fmt.Sprintf("%s: speed %.2f Gbps duplex %s%s", nic, info.SpeedGbps, nonEmpty(info.Duplex), speedNote)))
 		}
 
 		// NIC-4 MTU (mismatch WARN; default expectedMtu=0 only records) and counters as evidence.
@@ -310,6 +414,9 @@ func (p *Plugin) Collect(ctx context.Context, env *plugin.Env) (plugin.Data, err
 		}
 		ev := fmt.Sprintf("NIC %s: operstate=%s carrier=%s mtu=%s speed_ok=%v speed_gbps=%.2f duplex=%s link=%s",
 			nic, nonEmpty(operstate), nonEmpty(carrier), nonEmpty(mtu), info.SpeedOK, info.SpeedGbps, nonEmpty(info.Duplex), nonEmpty(info.Link))
+		if speedSource != "" {
+			ev += " speed_source=" + speedSource
+		}
 		evidence = append(evidence, ev)
 
 		countRes, countErr := check.Run(ctx, env, []string{"ethtool", "-S", nic}, false)
