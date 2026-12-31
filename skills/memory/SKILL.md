@@ -59,8 +59,8 @@ snc check --scenario example --only-check memory --duration 1m \
 
 ### Docs
 
-- [README.md](../../plugins/memory/README.md)
-- [README.zh-CN.md](../../plugins/memory/README.zh-CN.md)
+- [README.md](../../docs/memory/README.md)
+- [README.zh-CN.md](../../docs/memory/README.zh-CN.md)
 
 ## 中文
 
@@ -116,5 +116,5 @@ snc check --scenario example --only-check memory --duration 1m \
 
 ### 文档
 
-- [README.md](../../plugins/memory/README.md)
-- [README.zh-CN.md](../../plugins/memory/README.zh-CN.md)
+- [README.md](../../docs/memory/README.md)
+- [README.zh-CN.md](../../docs/memory/README.zh-CN.md)

@@ -70,7 +70,7 @@ snc check --scenario storage-baseline --scenario-dir ~/snc-scenarios --yes --onl
 - `data_smart`: PASS / FAIL / SKIP only; unsupported or unreadable SMART results are SKIP (never ERROR). `data_smart_failed` counts FAILs.
 - Auto-discovery checks only top-level `lsblk` `disk` entries, excluding root/swap-only disks and `loop`/`ram`/`zram`/`nbd`/`sr`/`fd`/`md` names.
 
-Detailed docs: [README.md](../../plugins/datadisk/README.md) · [README.zh-CN.md](../../plugins/datadisk/README.zh-CN.md)
+Detailed docs: [README.md](../../docs/datadisk/README.md) · [README.zh-CN.md](../../docs/datadisk/README.zh-CN.md)
 
 ## 中文
 
@@ -137,4 +137,4 @@ snc check --scenario storage-baseline --scenario-dir ~/snc-scenarios --yes --onl
 - `data_smart`：只会产生 PASS / FAIL / SKIP；不支持或不可读的 SMART 结果一律 SKIP（从不是 ERROR）。指标 `data_smart_failed` 统计 FAIL 次数。
 - 自动发现只检查 `lsblk` 顶层 `disk` 条目，排除根盘、仅 swap 盘以及 `loop`/`ram`/`zram`/`nbd`/`sr`/`fd`/`md` 名称开头的设备。
 
-详细文档：[README.md](../../plugins/datadisk/README.md) · [README.zh-CN.md](../../plugins/datadisk/README.zh-CN.md)
+详细文档：[README.md](../../docs/datadisk/README.md) · [README.zh-CN.md](../../docs/datadisk/README.zh-CN.md)

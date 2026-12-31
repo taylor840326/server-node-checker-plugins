@@ -57,8 +57,8 @@ snc check --scenario example --only-check cpu --duration 10m \
 
 ### Docs
 
-- [README.md](../../plugins/cpu/README.md)
-- [README.zh-CN.md](../../plugins/cpu/README.zh-CN.md)
+- [README.md](../../docs/cpu/README.md)
+- [README.zh-CN.md](../../docs/cpu/README.zh-CN.md)
 
 ## 中文
 
@@ -112,5 +112,5 @@ snc check --scenario example --only-check cpu --duration 10m \
 
 ### 文档
 
-- [README.md](../../plugins/cpu/README.md)
-- [README.zh-CN.md](../../plugins/cpu/README.zh-CN.md)
+- [README.md](../../docs/cpu/README.md)
+- [README.zh-CN.md](../../docs/cpu/README.zh-CN.md)

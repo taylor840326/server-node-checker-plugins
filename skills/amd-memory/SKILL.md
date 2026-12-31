@@ -70,7 +70,7 @@ snc check --scenario amd-mem-lab --scenario-dir <dir> \
 - WARN: socket count below `minDimmPerSocket`, or no populated DIMMs found (`unknown` socket with count 0, evidence `no populated DIMMs found`).
 - SKIP: non-AMD CPU (`non-AMD CPU (<model>); AMD memory check skipped`).
 - ERROR: `/proc/cpuinfo` read failure, `dmidecode -t memory` failure/non-zero exit, output without `Memory Device` records, or invalid `minDimmPerSocket` (negative/non-integer).
-- Check verdict = worst finding (ERROR > WARN > PASS; SKIP lowest). Details: [README.md](../../plugins/amd-memory/README.md) · [README.zh-CN.md](../../plugins/amd-memory/README.zh-CN.md)
+- Check verdict = worst finding (ERROR > WARN > PASS; SKIP lowest). Details: [README.md](../../docs/amd-memory/README.md) · [README.zh-CN.md](../../docs/amd-memory/README.zh-CN.md)
 
 ## 中文
 
@@ -137,4 +137,4 @@ snc check --scenario amd-mem-lab --scenario-dir <dir> \
 - WARN：该 socket 数量低于 `minDimmPerSocket`，或未发现已安装 DIMM（`unknown` socket 计数 0，证据 `no populated DIMMs found`）。
 - SKIP：非 AMD CPU（`non-AMD CPU (<model>); AMD memory check skipped`）。
 - ERROR：读取 `/proc/cpuinfo` 失败、`dmidecode -t memory` 失败/非零退出、输出中没有 `Memory Device` 记录，或 `minDimmPerSocket` 非法（负数/非整数）。
-- 检查项判定 = 最严重 finding（ERROR > WARN > PASS；SKIP 最低）。详见：[README.md](../../plugins/amd-memory/README.md) · [README.zh-CN.md](../../plugins/amd-memory/README.zh-CN.md)
+- 检查项判定 = 最严重 finding（ERROR > WARN > PASS；SKIP 最低）。详见：[README.md](../../docs/amd-memory/README.md) · [README.zh-CN.md](../../docs/amd-memory/README.zh-CN.md)

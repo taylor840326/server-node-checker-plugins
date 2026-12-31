@@ -68,7 +68,7 @@ snc check --scenario amd-numa-lab --scenario-dir <dir> \
 - `nps` PASS: inferred 1/2/4 with link `<= 100` Gb/s (any NPS) or `> 100` Gb/s with NPS 1/2. WARN: link `> 100` Gb/s with NPS=4 (`HDR 200G recommends NPS1 or NPS2`). SKIP: topology unavailable, nodes/socket > 4 (L3 as NUMA), ratio not 1/2/4, or link speed unknown.
 - `hca_numa_affinity`: SKIP when there are no IB devices; WARN per HCA whose `device/numa_node` is missing, `-1`, invalid, nonexistent, or has no CPUs; otherwise one numeric PASS with `ok/total`.
 - `pcie_numa`: SKIP when `/sys/bus/pci/devices` is missing or empty; bridge `numa_node` of `-1`/missing is tolerated; WARN per anomalous device (missing/`-1`/invalid node, nonexistent/CPU-less node, or node differing from the upstream bridge); PASS with scan counts when zero anomalies.
-- ERROR: `/proc/cpuinfo` read failure (metric `numa_platform`, all four sub-checks SKIP) or sysfs script failure (`pcie_numa` ERROR, other three SKIP). Non-AMD hosts → all four SKIP. Check verdict = worst finding (ERROR > WARN > PASS; SKIP lowest). Details: [README.md](../../plugins/amd-numa/README.md) · [README.zh-CN.md](../../plugins/amd-numa/README.zh-CN.md)
+- ERROR: `/proc/cpuinfo` read failure (metric `numa_platform`, all four sub-checks SKIP) or sysfs script failure (`pcie_numa` ERROR, other three SKIP). Non-AMD hosts → all four SKIP. Check verdict = worst finding (ERROR > WARN > PASS; SKIP lowest). Details: [README.md](../../docs/amd-numa/README.md) · [README.zh-CN.md](../../docs/amd-numa/README.zh-CN.md)
 
 ## 中文
 
@@ -133,4 +133,4 @@ snc check --scenario amd-numa-lab --scenario-dir <dir> \
 - `nps` PASS：推断为 1/2/4 且链路 `<= 100` Gb/s（任意 NPS），或 `> 100` Gb/s 且 NPS 为 1/2。WARN：链路 `> 100` Gb/s 且 NPS=4（`HDR 200G recommends NPS1 or NPS2`）。SKIP：拓扑不可用、nodes/socket > 4（L3 as NUMA）、比值不是 1/2/4，或链路速率未知。
 - `hca_numa_affinity`：没有 IB 设备时 SKIP；某 HCA 的 `device/numa_node` 缺失、`-1`、非法、节点不存在或无 CPU 时各报一条 WARN；否则输出一条数值 PASS（`ok/total`）。
 - `pcie_numa`：`/sys/bus/pci/devices` 缺失或为空时 SKIP；bridge 的 `numa_node` 为 `-1` 或缺失时容忍；每个异常设备报一条 WARN（节点缺失/`-1`/非法、节点不存在或无 CPU、或与上游 bridge 节点不一致）；无异常时输出带扫描计数的 PASS。
-- ERROR：读取 `/proc/cpuinfo` 失败（指标 `numa_platform`，四项子检查 SKIP）或 sysfs 脚本失败（`pcie_numa` ERROR，其余三项 SKIP）。非 AMD 主机四项全部 SKIP。检查项判定 = 最严重 finding（ERROR > WARN > PASS；SKIP 最低）。详见：[README.md](../../plugins/amd-numa/README.md) · [README.zh-CN.md](../../plugins/amd-numa/README.zh-CN.md)
+- ERROR：读取 `/proc/cpuinfo` 失败（指标 `numa_platform`，四项子检查 SKIP）或 sysfs 脚本失败（`pcie_numa` ERROR，其余三项 SKIP）。非 AMD 主机四项全部 SKIP。检查项判定 = 最严重 finding（ERROR > WARN > PASS；SKIP 最低）。详见：[README.md](../../docs/amd-numa/README.md) · [README.zh-CN.md](../../docs/amd-numa/README.zh-CN.md)

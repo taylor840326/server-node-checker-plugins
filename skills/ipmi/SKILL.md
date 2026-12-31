@@ -59,7 +59,7 @@ snc check --scenario storage-baseline --scenario-dir ~/snc-scenarios --config no
 - `sel` WARN = overflow (Overflow true/yes/1, Percent Used ≥ 100, or `sel is full`) or any critical/non-recoverable/fatal event in `sel list`; PASS = neither; SKIP = `sel info` non-zero without permission error; ERROR = permission error or `ipmitool` missing/exec failure.
 - `fru` and `chassis` are PASS when the command returns non-empty output, otherwise SKIP; they never affect the overall verdict. Metrics: `ipmi_available`, `sensor_nc`, `sensor_cr`, `sensor_nr`, `sel_entries`, `sel_overflow`, `sel_critical`.
 
-Detailed docs: [README.md](../../plugins/ipmi/README.md) · [README.zh-CN.md](../../plugins/ipmi/README.zh-CN.md)
+Detailed docs: [README.md](../../docs/ipmi/README.md) · [README.zh-CN.md](../../docs/ipmi/README.zh-CN.md)
 
 ## 中文
 
@@ -115,4 +115,4 @@ snc check --scenario storage-baseline --scenario-dir ~/snc-scenarios --config no
 - `sel` WARN = 溢出（Overflow 为 true/yes/1、Percent Used ≥ 100，或 `sel is full`）或 `sel list` 中存在关键/不可恢复/fatal 事件；PASS = 均无；SKIP = `sel info` 非零退出且非权限错误；ERROR = 权限错误或 `ipmitool` 缺失/执行失败。
 - `fru` 与 `chassis` 在命令返回非空输出时为 PASS，否则 SKIP，不影响总体判定。指标：`ipmi_available`、`sensor_nc`、`sensor_cr`、`sensor_nr`、`sel_entries`、`sel_overflow`、`sel_critical`。
 
-详细文档：[README.md](../../plugins/ipmi/README.md) · [README.zh-CN.md](../../plugins/ipmi/README.zh-CN.md)
+详细文档：[README.md](../../docs/ipmi/README.md) · [README.zh-CN.md](../../docs/ipmi/README.zh-CN.md)

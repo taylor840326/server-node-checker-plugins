@@ -11,7 +11,7 @@ import (
 
 // TestPluginDocsComplete enforces the documentation and Agent Skill contract
 // for every plugin listed in catalog.yaml:
-//   - plugins/<name>/README.md (English) and README.zh-CN.md (Chinese)
+//   - docs/<name>/README.md (English) and README.zh-CN.md (Chinese)
 //   - skills/<name>/SKILL.md (bilingual Agent Skill)
 //   - every option read by the plugin source is mentioned in both READMEs and
 //     in the SKILL
@@ -31,11 +31,15 @@ func TestPluginDocsComplete(t *testing.T) {
 	if diff := setDiff(names, skillSet); diff != "" {
 		t.Errorf("catalog.yaml plugins vs skills/ directories mismatch: %s", diff)
 	}
+	docSet := docDirNames(t)
+	if diff := setDiff(names, docSet); diff != "" {
+		t.Errorf("catalog.yaml plugins vs docs/ directories mismatch: %s", diff)
+	}
 
 	for _, name := range names {
 		t.Run(name, func(t *testing.T) {
-			enPath := filepath.Join("plugins", name, "README.md")
-			zhPath := filepath.Join("plugins", name, "README.zh-CN.md")
+			enPath := filepath.Join("docs", name, "README.md")
+			zhPath := filepath.Join("docs", name, "README.zh-CN.md")
 			skillPath := filepath.Join("skills", name, "SKILL.md")
 
 			en := readRequiredFile(t, enPath)
@@ -92,6 +96,23 @@ func skillDirNames(t *testing.T) []string {
 	entries, err := os.ReadDir("skills")
 	if err != nil {
 		t.Fatalf("read skills/: %v", err)
+	}
+	var names []string
+	for _, e := range entries {
+		if !e.IsDir() || strings.HasPrefix(e.Name(), ".") {
+			continue
+		}
+		names = append(names, e.Name())
+	}
+	sort.Strings(names)
+	return names
+}
+
+func docDirNames(t *testing.T) []string {
+	t.Helper()
+	entries, err := os.ReadDir("docs")
+	if err != nil {
+		t.Fatalf("read docs/: %v", err)
 	}
 	var names []string
 	for _, e := range entries {
@@ -239,7 +260,7 @@ func checkSkill(t *testing.T, name, path, content string) {
 		t.Errorf("%s: missing level-1 heading '# %s' before the language sections", path, name)
 	}
 
-	for _, link := range []string{"../../plugins/" + name + "/README.md", "../../plugins/" + name + "/README.zh-CN.md"} {
+	for _, link := range []string{"../../docs/" + name + "/README.md", "../../docs/" + name + "/README.zh-CN.md"} {
 		if !strings.Contains(body, link) {
 			t.Errorf("%s: must link to %s", path, link)
 		}

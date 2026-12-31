@@ -66,7 +66,7 @@ snc check --scenario storage-baseline --scenario-dir ~/snc-scenarios --yes --onl
 - `production_date`: PASS = date found and age `<= warnYears`; WARN = date not found in DMI/OEM/FRU, date in the future (`> now + 24h`), or age `> warnYears`; FAIL = age `> failYears`. Placeholder detection (`To be filled by O.E.M.`, `Default string`, `None`, etc.) is case-insensitive.
 - Date sources: `dmidecode -t 1`, `dmidecode -t 11`, optional `ipmitool fru print`; formats include `YYYY-MM-DD`, `M/D/YYYY`, `YYYY年M月D日`, `YYYYMMDD`, and textual month names. Metrics: `dmi_manufacturer_ok`, `dmi_model_ok`, `production_date_valid`, `production_age_years`.
 
-Detailed docs: [README.md](../../plugins/dmi/README.md) · [README.zh-CN.md](../../plugins/dmi/README.zh-CN.md)
+Detailed docs: [README.md](../../docs/dmi/README.md) · [README.zh-CN.md](../../docs/dmi/README.zh-CN.md)
 
 ## 中文
 
@@ -129,4 +129,4 @@ snc check --scenario storage-baseline --scenario-dir ~/snc-scenarios --yes --onl
 - `production_date`：PASS = 找到日期且机龄 `<= warnYears`；WARN = 在 DMI/OEM/FRU 中未找到日期、日期在未来（`> now + 24h`），或机龄 `> warnYears`；FAIL = 机龄 `> failYears`。占位符判定（`To be filled by O.E.M.`、`Default string`、`None` 等）大小写不敏感。
 - 日期来源：`dmidecode -t 1`、`dmidecode -t 11`、可选的 `ipmitool fru print`；格式包括 `YYYY-MM-DD`、`M/D/YYYY`、`YYYY年M月D日`、`YYYYMMDD` 以及文本月份。指标：`dmi_manufacturer_ok`、`dmi_model_ok`、`production_date_valid`、`production_age_years`。
 
-详细文档：[README.md](../../plugins/dmi/README.md) · [README.zh-CN.md](../../plugins/dmi/README.zh-CN.md)
+详细文档：[README.md](../../docs/dmi/README.md) · [README.zh-CN.md](../../docs/dmi/README.zh-CN.md)

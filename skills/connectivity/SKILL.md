@@ -42,8 +42,8 @@ snc check --scenario example --config nodes.yaml --dry-run
 
 ### Docs
 
-- [README.md](../../plugins/connectivity/README.md)
-- [README.zh-CN.md](../../plugins/connectivity/README.zh-CN.md)
+- [README.md](../../docs/connectivity/README.md)
+- [README.zh-CN.md](../../docs/connectivity/README.zh-CN.md)
 
 ## 中文
 
@@ -82,5 +82,5 @@ snc check --scenario example --config nodes.yaml --dry-run
 
 ### 文档
 
-- [README.md](../../plugins/connectivity/README.md)
-- [README.zh-CN.md](../../plugins/connectivity/README.zh-CN.md)
+- [README.md](../../docs/connectivity/README.md)
+- [README.zh-CN.md](../../docs/connectivity/README.zh-CN.md)

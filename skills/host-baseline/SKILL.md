@@ -73,7 +73,7 @@ snc check --scenario storage-baseline --scenario-dir ~/snc-scenarios --yes --onl
 - `swap` WARN = actual state differs from `expectedSwap` (`disabled`/`enabled`); with `any` it always PASSes and records `swap_enabled`; SKIP = `/proc/swaps` unreadable.
 - `sysctls` PASS = none configured or all keys match; WARN = any key mismatched or unreadable (counted in `sysctl_mismatches`). This plugin emits no FAIL or ERROR findings.
 
-Detailed docs: [README.md](../../plugins/host-baseline/README.md) · [README.zh-CN.md](../../plugins/host-baseline/README.zh-CN.md)
+Detailed docs: [README.md](../../docs/host-baseline/README.md) · [README.zh-CN.md](../../docs/host-baseline/README.zh-CN.md)
 
 ## 中文
 
@@ -143,4 +143,4 @@ snc check --scenario storage-baseline --scenario-dir ~/snc-scenarios --yes --onl
 - `swap` WARN = 实际状态与 `expectedSwap`（`disabled`/`enabled`）不符；为 `any` 时恒为 PASS 并记录 `swap_enabled`；SKIP = `/proc/swaps` 不可读。
 - `sysctls` PASS = 未配置或所有键一致；WARN = 任一键不匹配或不可读（计入 `sysctl_mismatches`）。本插件不会产生 FAIL 或 ERROR。
 
-详细文档：[README.md](../../plugins/host-baseline/README.md) · [README.zh-CN.md](../../plugins/host-baseline/README.zh-CN.md)
+详细文档：[README.md](../../docs/host-baseline/README.md) · [README.zh-CN.md](../../docs/host-baseline/README.zh-CN.md)

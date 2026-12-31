@@ -71,7 +71,7 @@ Single finding, metric `iommu_state`; data metrics `iommu_enabled` and `iommu_pt
 - PASS (`IOMMU enabled with iommu=pt`): IOMMU active (groups or class entries > 0) and cmdline contains `iommu=pt`. `iommu_enabled=1`, `iommu_pt=1`.
 - WARN (`IOMMU enabled with iommu=pt`): IOMMU active without `iommu=pt`; the message recommends adding `iommu=pt` or disabling IOMMU for bare-metal HPC performance. `iommu_enabled=1`, `iommu_pt=0`.
 - SKIP (`IOMMU state`): non-AMD CPU, `/proc/cpuinfo` or `/proc/cmdline` read failure, sysfs read failure, or cmdline has an enabling flag (`iommu=on|force|pt`, `amd_iommu=on`) while sysfs shows no active IOMMU entries. SKIP means "state not determined" — read the message, do not treat as healthy.
-- The plugin never emits FAIL or ERROR. Details: [README.md](../../plugins/amd-iommu/README.md) · [README.zh-CN.md](../../plugins/amd-iommu/README.zh-CN.md)
+- The plugin never emits FAIL or ERROR. Details: [README.md](../../docs/amd-iommu/README.md) · [README.zh-CN.md](../../docs/amd-iommu/README.zh-CN.md)
 
 ## 中文
 
@@ -139,4 +139,4 @@ snc check --scenario amd-iommu-lab --scenario-dir <dir> \
 - PASS（`IOMMU enabled with iommu=pt`）：IOMMU 活动（groups 或 class 条目 > 0）且命令行包含 `iommu=pt`。`iommu_enabled=1`、`iommu_pt=1`。
 - WARN（`IOMMU enabled with iommu=pt`）：IOMMU 活动但缺少 `iommu=pt`；消息建议添加 `iommu=pt` 或在裸金属 HPC 性能场景下关闭 IOMMU。`iommu_enabled=1`、`iommu_pt=0`。
 - SKIP（`IOMMU state`）：非 AMD CPU、读取 `/proc/cpuinfo` 或 `/proc/cmdline` 失败、sysfs 读取失败，或命令行带启用标志（`iommu=on|force|pt`、`amd_iommu=on`）但 sysfs 没有活动 IOMMU 条目。SKIP 表示“状态未确定”——请查看消息，不要当作健康。
-- 本插件从不输出 FAIL 或 ERROR。详见：[README.md](../../plugins/amd-iommu/README.md) · [README.zh-CN.md](../../plugins/amd-iommu/README.zh-CN.md)
+- 本插件从不输出 FAIL 或 ERROR。详见：[README.md](../../docs/amd-iommu/README.md) · [README.zh-CN.md](../../docs/amd-iommu/README.zh-CN.md)

@@ -100,7 +100,7 @@ options:
 - Per direction PASS when `sum_mbps / baseline_mbps × 100 >= thresholdPercent`; FAIL (`below N% target`) when under, with metric `iperf2_pair` expected `>= N% of negotiated link speed`. Remaining directions still run.
 - SKIP means no valid baseline (`ethtool` missing/`Unknown!`, or invalid override); note contains `retest required`, no traffic was started for that direction. It is not a pass and not a failure — investigate the NIC/link before retesting.
 - ERROR means configuration or runtime failure: < 2 nodes, missing explicit control node / NIC address, loopback NIC address, subnet mismatch, no cross-device pair, bad option, busy port, server/client start/timeout/parse failure.
-- Check verdict = ERROR > FAIL > SKIP > PASS. An all-SKIP check does not itself force exit 1; any FAIL does. Details: [README.md](../../plugins/iperf2/README.md) · [README.zh-CN.md](../../plugins/iperf2/README.zh-CN.md)
+- Check verdict = ERROR > FAIL > SKIP > PASS. An all-SKIP check does not itself force exit 1; any FAIL does. Details: [README.md](../../docs/iperf2/README.md) · [README.zh-CN.md](../../docs/iperf2/README.zh-CN.md)
 
 ## 中文
 
@@ -197,4 +197,4 @@ options:
 - 单个方向当 `sum_mbps / baseline_mbps × 100 >= thresholdPercent` 时 PASS；低于阈值则 FAIL（`below N% target`），指标 `iperf2_pair`，期望值 `>= N% of negotiated link speed`。其余方向仍会继续执行。
 - SKIP 表示没有有效基线（`ethtool` 缺失/`Unknown!`，或覆盖值非法）；备注含 `retest required`，该方向未产生流量。它既不是通过也不是失败——重测前先排查网卡/链路。
 - ERROR 表示配置或运行失败：节点不足 2 个、缺少显式控制节点/网卡地址、网卡地址为回环、子网不一致、无 cross-device 配对、非法参数、端口被占用、服务端/客户端启动/超时/解析失败。
-- 检查项判定 = ERROR > FAIL > SKIP > PASS。全 SKIP 的检查项本身不会导致退出码 1；任一 FAIL 会。详见：[README.md](../../plugins/iperf2/README.md) · [README.zh-CN.md](../../plugins/iperf2/README.zh-CN.md)
+- 检查项判定 = ERROR > FAIL > SKIP > PASS。全 SKIP 的检查项本身不会导致退出码 1；任一 FAIL 会。详见：[README.md](../../docs/iperf2/README.md) · [README.zh-CN.md](../../docs/iperf2/README.zh-CN.md)

@@ -65,8 +65,8 @@ snc check --scenario example-demo --scenario-dir ./scenarios --yes
 
 ### Docs
 
-- [README.md](../../plugins/example/README.md)
-- [README.zh-CN.md](../../plugins/example/README.zh-CN.md)
+- [README.md](../../docs/example/README.md)
+- [README.zh-CN.md](../../docs/example/README.zh-CN.md)
 
 ## 中文
 
@@ -128,5 +128,5 @@ snc check --scenario example-demo --scenario-dir ./scenarios --yes
 
 ### 文档
 
-- [README.md](../../plugins/example/README.md)
-- [README.zh-CN.md](../../plugins/example/README.zh-CN.md)
+- [README.md](../../docs/example/README.md)
+- [README.zh-CN.md](../../docs/example/README.zh-CN.md)

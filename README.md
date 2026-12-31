@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 Official plugin repository for [snc (server-node-checker)](https://github.com/taylor840326/server-node-checker).
 
-Release binaries: [plugins-v0.1.6](https://github.com/taylor840326/server-node-checker-plugins/releases/tag/plugins-v0.1.6)
+Release binaries: [plugins-v0.1.7](https://github.com/taylor840326/server-node-checker-plugins/releases/tag/plugins-v0.1.7)
 (`snc-plugin-<name>-linux-{amd64,arm64}` for all 15 plugins + `SHA256SUMS`).
 `snc` ships with the `official` repository pre-registered; run `snc plugins update --yes` once to download and verify these binaries.
 
@@ -18,7 +18,8 @@ their SHA-256 against `catalog.yaml`, and dispatches them to each node.
 ```
 catalog.yaml                 plugin catalog (protocol v1)
 manifest.json                external tool manifest (stress-ng release assets + apt/dnf specs for iperf, ethtool, smartmontools, dmidecode, ipmitool)
-plugins/<name>/              plugin implementation (package <name>) + README.md / README.zh-CN.md
+plugins/<name>/              plugin implementation (package <name>)
+docs/<name>/                 plugin README.md / README.zh-CN.md (English / 简体中文)
 skills/<name>/SKILL.md       bilingual Agent Skill for the plugin (English + 中文)
 cmd/snc-plugin-<name>/       executable entry (pluginmain.Main)
 scripts/build.sh             static linux/amd64 + linux/arm64 plugin build
@@ -52,10 +53,10 @@ The four `amd-*` plugins are used by the `amd-epyc` scenario in the
 
 ## Documentation & Agent Skills
 
-Every plugin is documented in two languages inside its own directory and has a
+Every plugin is documented in two languages under `docs/<name>/` and has a
 matching Agent Skill:
 
-- `plugins/<name>/README.md` (English) and `plugins/<name>/README.zh-CN.md` (简体中文):
+- `docs/<name>/README.md` (English) and `docs/<name>/README.zh-CN.md` (简体中文):
   purpose, checks and verdict rules, external dependencies, every option
   (type, default, allowed values, description) and copy-paste usage examples.
 - `skills/<name>/SKILL.md`: bilingual Agent Skill with `name` / `description`
@@ -99,8 +100,8 @@ binaries for linux/amd64 and linux/arm64, creates or updates the
    SDK comes from `github.com/taylor840326/server-node-checker/pkg/plugin`).
 2. Add `cmd/snc-plugin-<name>/main.go` calling `pluginmain.Main(<name>.New)`.
 3. Add the plugin entry with `assets` for `linux/amd64` and `linux/arm64` to
-   `catalog.yaml`, plus `plugins/<name>/README.md`,
-   `plugins/<name>/README.zh-CN.md` and `skills/<name>/SKILL.md` (see
+   `catalog.yaml`, plus `docs/<name>/README.md`,
+   `docs/<name>/README.zh-CN.md` and `skills/<name>/SKILL.md` (see
    [CONTRIBUTING.md](CONTRIBUTING.md)).
 4. Run `go test -count=1 ./...` locally (requires the main snc SDK checkout)
    and release a new `plugins-v*` tag; the CI docs gate must pass first.

@@ -52,8 +52,8 @@ snc check --scenario nic-link --scenario-dir ./scenarios --only-check nic-link \
 
 ### Docs
 
-- [README.md](../../plugins/nic-link/README.md)
-- [README.zh-CN.md](../../plugins/nic-link/README.zh-CN.md)
+- [README.md](../../docs/nic-link/README.md)
+- [README.zh-CN.md](../../docs/nic-link/README.zh-CN.md)
 
 ## 中文
 
@@ -102,5 +102,5 @@ snc check --scenario nic-link --scenario-dir ./scenarios --only-check nic-link \
 
 ### 文档
 
-- [README.md](../../plugins/nic-link/README.md)
-- [README.zh-CN.md](../../plugins/nic-link/README.zh-CN.md)
+- [README.md](../../docs/nic-link/README.md)
+- [README.zh-CN.md](../../docs/nic-link/README.zh-CN.md)

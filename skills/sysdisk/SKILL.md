@@ -67,7 +67,7 @@ snc check --scenario storage-baseline --scenario-dir ~/snc-scenarios --yes --onl
 - `disk_smart` FAIL = SMART reports failing health; SKIP = unsupported/virtual/RAID/standby/permission patterns (not a disk failure); ERROR = `smartctl` missing/failed without a recognized pattern.
 - `disk_info` is always PASS (record only) once the disk is identified.
 
-Detailed docs: [README.md](../../plugins/sysdisk/README.md) · [README.zh-CN.md](../../plugins/sysdisk/README.zh-CN.md)
+Detailed docs: [README.md](../../docs/sysdisk/README.md) · [README.zh-CN.md](../../docs/sysdisk/README.zh-CN.md)
 
 ## 中文
 
@@ -131,4 +131,4 @@ snc check --scenario storage-baseline --scenario-dir ~/snc-scenarios --yes --onl
 - `disk_smart` FAIL = SMART 报告健康异常；SKIP = 不支持/虚拟盘/RAID/待机/权限等模式（不是磁盘故障）；ERROR = `smartctl` 缺失或失败且未匹配已知模式。
 - 识别到磁盘后 `disk_info` 恒为 PASS（仅记录）。
 
-详细文档：[README.md](../../plugins/sysdisk/README.md) · [README.zh-CN.md](../../plugins/sysdisk/README.zh-CN.md)
+详细文档：[README.md](../../docs/sysdisk/README.md) · [README.zh-CN.md](../../docs/sysdisk/README.zh-CN.md)

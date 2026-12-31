@@ -4,7 +4,7 @@
 
 [snc（server-node-checker）](https://github.com/taylor840326/server-node-checker) 的官方插件仓库。
 
-Release 二进制：[plugins-v0.1.6](https://github.com/taylor840326/server-node-checker-plugins/releases/tag/plugins-v0.1.6)
+Release 二进制：[plugins-v0.1.7](https://github.com/taylor840326/server-node-checker-plugins/releases/tag/plugins-v0.1.7)
 （全部 15 个插件的 `snc-plugin-<name>-linux-{amd64,arm64}` + `SHA256SUMS`）。
 `snc` 默认预置 `official` 仓库；执行一次 `snc plugins update --yes` 即可下载并校验这些二进制。
 
@@ -15,7 +15,8 @@ Release 二进制：[plugins-v0.1.6](https://github.com/taylor840326/server-node
 ```
 catalog.yaml                 插件目录（协议 v1）
 manifest.json                外部工具清单（stress-ng release 资产 + iperf/ethtool/smartmontools/dmidecode/ipmitool 的 apt/dnf 定义）
-plugins/<name>/              插件实现（包名 <name>）+ README.md / README.zh-CN.md
+plugins/<name>/              插件实现（包名 <name>）
+docs/<name>/                 插件 README.md / README.zh-CN.md（英文 / 简体中文）
 skills/<name>/SKILL.md       插件的双语 Agent Skill（English + 中文）
 cmd/snc-plugin-<name>/       可执行入口（pluginmain.Main）
 scripts/build.sh             linux/amd64 + linux/arm64 静态插件构建脚本
@@ -46,9 +47,9 @@ scripts/build-stress-ng.sh   Linux 静态 stress-ng 构建脚本（工具发布�
 
 ## 文档与 Agent Skill
 
-每个插件都在自己的目录内提供中英双语文档，并配有对应的 Agent Skill：
+每个插件都在根目录 `docs/<name>/` 下提供中英双语文档，并配有对应的 Agent Skill：
 
-- `plugins/<name>/README.md`（英文）与 `plugins/<name>/README.zh-CN.md`（简体中文）：用途、检查项与判定规则、外部依赖、全部参数（类型、默认值、允许取值、说明）以及可直接复制的使用示例。
+- `docs/<name>/README.md`（英文）与 `docs/<name>/README.zh-CN.md`（简体中文）：用途、检查项与判定规则、外部依赖、全部参数（类型、默认值、允许取值、说明）以及可直接复制的使用示例。
 - `skills/<name>/SKILL.md`：带 `name` / `description` YAML frontmatter 与 `## English`、`## 中文` 章节的双语 Agent Skill，并链接回两份 README。
 
 仓库门禁 `TestPluginDocsComplete`（位于 `docs_test.go`）会在 CI 与发布工作流中运行：只要 catalog 中的插件缺少任一 README 或 SKILL.md、缺少必需章节或 frontmatter，或者插件源码读取的某个参数未写入文档，门禁即失败。新增或修改插件前请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
@@ -67,5 +68,5 @@ scripts/build-stress-ng.sh   Linux 静态 stress-ng 构建脚本（工具发布�
 
 1. 在本仓库 `plugins/<name>/` 下实现 `plugin.Plugin`（SDK 来自 `github.com/taylor840326/server-node-checker/pkg/plugin`）。
 2. 添加调用 `pluginmain.Main(<name>.New)` 的 `cmd/snc-plugin-<name>/main.go`。
-3. 在 `catalog.yaml` 中添加插件条目及 `linux/amd64`、`linux/arm64` 的 `assets`，并补齐 `plugins/<name>/README.md`、`plugins/<name>/README.zh-CN.md` 与 `skills/<name>/SKILL.md`（规范见 [CONTRIBUTING.md](CONTRIBUTING.md)）。
+3. 在 `catalog.yaml` 中添加插件条目及 `linux/amd64`、`linux/arm64` 的 `assets`，并补齐 `docs/<name>/README.md`、`docs/<name>/README.zh-CN.md` 与 `skills/<name>/SKILL.md`（规范见 [CONTRIBUTING.md](CONTRIBUTING.md)）。
 4. 本地运行 `go test -count=1 ./...`（需要主仓库 snc SDK 检出），通过 CI 文档门禁后再发布新的 `plugins-v*` 标签。

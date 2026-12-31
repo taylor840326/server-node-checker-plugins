@@ -75,7 +75,7 @@ snc check --scenario amd-cpu-lab --scenario-dir <dir> \
 - WARN (`cpu_platform_rome`/`x2apic`/`smt_enabled`/`governor_performance` = 0): non-Rome AMD CPU (`cpu_platform`), missing `x2apic`, SMT mismatch, or governor mismatch. These are tuning issues, not unreadable data; check the finding message for the observed vs expected values.
 - SKIP: non-AMD host, `skipControl=true` on the control node, SMT state unknown (no `smt/active`, `smt/control` or `topology/thread_siblings_list` state), or no readable `scaling_governor` files. SKIP is not a pass — verify the host exposes the expected sysfs interfaces.
 - ERROR: `/proc/cpuinfo` read/command failure (first sub-check ERROR, the other three SKIP) or invalid option values (`cpuProfile`, `expectedSmt`).
-- Check verdict = ERROR > WARN > PASS with SKIP lowest (e.g. any WARN → WARN; all SKIP → SKIP; PASS + SKIP → PASS). Details: [README.md](../../plugins/amd-cpu/README.md) · [README.zh-CN.md](../../plugins/amd-cpu/README.zh-CN.md)
+- Check verdict = ERROR > WARN > PASS with SKIP lowest (e.g. any WARN → WARN; all SKIP → SKIP; PASS + SKIP → PASS). Details: [README.md](../../docs/amd-cpu/README.md) · [README.zh-CN.md](../../docs/amd-cpu/README.zh-CN.md)
 
 ## 中文
 
@@ -147,4 +147,4 @@ snc check --scenario amd-cpu-lab --scenario-dir <dir> \
 - WARN（对应指标为 0）：非 Rome 的 AMD CPU（`cpu_platform`）、缺少 `x2apic`、SMT 不符或 governor 不符。这些属于调优问题而非数据不可读；请在 finding 消息中查看实际值与期望值。
 - SKIP：非 AMD 主机、控制节点上 `skipControl=true`、SMT 状态未知（无 `smt/active`、`smt/control` 或 `topology/thread_siblings_list` 状态）、或没有可读的 `scaling_governor` 文件。SKIP 不是通过——需确认主机暴露了预期的 sysfs 接口。
 - ERROR：`/proc/cpuinfo` 读取/命令失败（首项子检查 ERROR，其余三项 SKIP），或参数值非法（`cpuProfile`、`expectedSmt`）。
-- 检查项判定 = ERROR > WARN > PASS，SKIP 最低（任一 WARN → WARN；全 SKIP → SKIP；PASS + SKIP → PASS）。详见：[README.md](../../plugins/amd-cpu/README.md) · [README.zh-CN.md](../../plugins/amd-cpu/README.zh-CN.md)
+- 检查项判定 = ERROR > WARN > PASS，SKIP 最低（任一 WARN → WARN；全 SKIP → SKIP；PASS + SKIP → PASS）。详见：[README.md](../../docs/amd-cpu/README.md) · [README.zh-CN.md](../../docs/amd-cpu/README.zh-CN.md)
