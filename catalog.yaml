@@ -5,7 +5,7 @@
 apiVersion: snc/v1
 kind: PluginCatalog
 protocolVersion: 1
-minSncVersion: v0.5.1
+minSncVersion: v0.6.0
 releaseTag: plugins-v0.1.4
 plugins:
   - name: connectivity
@@ -118,8 +118,8 @@ plugins:
         sha256: 61f4eb5ccea9af91523f14cf98c294e06da50c1456a7649dfca1876a389d766e
   - name: iperf2
     category: network
-    version: 1.0.0
-    description: Ethernet full-mesh throughput check using iperf2 and ethtool
+    version: 1.1.0
+    description: Ethernet throughput check using iperf2 and ethtool (same-device or cross-device pairs)
     checks: [iperf2]
     order: 40
     pairwise: true

@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 Official plugin repository for [snc (server-node-checker)](https://github.com/taylor840326/server-node-checker).
 
-Release binaries: [plugins-v0.1.4](https://github.com/taylor840326/server-node-checker-plugins/releases/tag/plugins-v0.1.4)
+Release binaries: [plugins-v0.1.5](https://github.com/taylor840326/server-node-checker-plugins/releases/tag/plugins-v0.1.5)
 (`snc-plugin-<name>-linux-{amd64,arm64}` for all 15 plugins + `SHA256SUMS`).
 `snc` ships with the `official` repository pre-registered; run `snc plugins update --yes` once to download and verify these binaries.
 
@@ -31,7 +31,7 @@ scripts/build-stress-ng.sh   static Linux stress-ng build (tools release)
 | connectivity | 1.0.0 | connection / kernel probe |
 | cpu | 1.0.0 | CPU saturation stress check (stress-ng) |
 | memory | 1.0.2 | memory saturation stress check (stress-ng) |
-| iperf2 | 1.0.0 | Ethernet full-mesh throughput check (iperf2 + ethtool, runner-orchestrated pairwise) |
+| iperf2 | 1.1.0 | Ethernet throughput check (iperf2 + ethtool, runner-orchestrated pairwise; `same-device` full-mesh or `cross-device` different-NIC/different-subnet pairs; bond/VLAN/veth NIC names) |
 | example | 1.0.0 | demo plugin (not referenced by the example scenario) |
 | amd-cpu | 1.0.0 | AMD EPYC CPU platform, x2APIC, SMT and cpufreq governor |
 | amd-memory | 1.0.0 | AMD EPYC DIMM count per socket (dmidecode) |

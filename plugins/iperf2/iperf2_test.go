@@ -134,6 +134,67 @@ func TestDescribe(t *testing.T) {
 	if !strings.Contains(got, "eth0,eth1") || !strings.Contains(got, "port 5201") || !strings.Contains(got, "-P 8") {
 		t.Errorf("Describe options = %q", got)
 	}
+	got = New().(plugin.Describer).Describe(map[string]any{"pairMode": "cross-device"}, time.Minute)
+	if !strings.Contains(got, "pairMode cross-device") || !strings.Contains(got, "all configured NICs") {
+		t.Errorf("Describe cross-device = %q", got)
+	}
+}
+
+func TestClientCrossDeviceNICsAndBaselineOverride(t *testing.T) {
+	f := &fakeExec{runFn: func(argv []string) (node.Result, error) {
+		if len(argv) > 0 && argv[0] == "ethtool" {
+			return node.Result{ExitCode: 1, Stderr: "should not probe"}, nil
+		}
+		return node.Result{ExitCode: 0, Stdout: "[SUM]  0.00-5.00 sec  9.50 GBytes  24.0 Gbits/sec  receiver\n"}, nil
+	}}
+	test := plugin.PairTest{
+		Index: 1, Total: 4, NIC: "bond0", ClientNIC: "bond0", ServerNIC: "eth1.3100",
+		Client: "snc-01", Server: "snc-02",
+		ClientAddress: "10.24.8.11", ServerAddress: "192.168.31.12",
+		Port: 5001, Streams: 32, DurationSec: 5,
+	}
+	data, err := New().(plugin.PairClientPlugin).Client(context.Background(), &plugin.Env{
+		Exec:    f,
+		Options: map[string]any{"threshold": 90.0, "baselineMbps": map[string]any{"bond0": 25000}},
+	}, test)
+	if err != nil {
+		t.Fatalf("Client: %v", err)
+	}
+	pr := data.Pairs[0]
+	if pr.Verdict != plugin.Pass || pr.BaselineMbps != 25000 || pr.ClientNIC != "bond0" || pr.ServerNIC != "eth1.3100" {
+		t.Errorf("pair = %+v", pr)
+	}
+	cmd := strings.Join(f.runArgv, " ")
+	if !strings.Contains(cmd, "iperf -c 192.168.31.12 -B 10.24.8.11") || !strings.Contains(cmd, "-t 5 -P 32 -p 5001") {
+		t.Errorf("command = %q", cmd)
+	}
+}
+
+func TestClientVLANBaselineFallsBackToParent(t *testing.T) {
+	var ethtoolCalls []string
+	f := &fakeExec{runFn: func(argv []string) (node.Result, error) {
+		if len(argv) > 0 && argv[0] == "ethtool" {
+			ethtoolCalls = append(ethtoolCalls, argv[1])
+			if argv[1] == "eth1.3100" {
+				return node.Result{ExitCode: 1, Stderr: "Cannot get device settings"}, nil
+			}
+			if argv[1] == "eth1" {
+				return node.Result{ExitCode: 0, Stdout: "Settings for eth1:\n\tSpeed: 10000Mb/s\n\tDuplex: Full\n"}, nil
+			}
+		}
+		return node.Result{ExitCode: 0, Stdout: "[SUM]  0.00-5.00 sec  5.50 GBytes  9.45 Gbits/sec  receiver\n"}, nil
+	}}
+	test := plugin.PairTest{NIC: "eth1.3100", Client: "a", Server: "b", ClientAddress: "10.0.0.1", ServerAddress: "10.0.0.2", Port: 5001, Streams: 32, DurationSec: 5}
+	data, err := New().(plugin.PairClientPlugin).Client(context.Background(), &plugin.Env{Exec: f}, test)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if data.Pairs[0].Verdict != plugin.Pass || data.Pairs[0].BaselineMbps != 10000 {
+		t.Errorf("pair = %+v", data.Pairs[0])
+	}
+	if strings.Join(ethtoolCalls, ",") != "eth1.3100,eth1" {
+		t.Errorf("ethtool calls = %v", ethtoolCalls)
+	}
 }
 
 func TestClientForwardPass(t *testing.T) {

@@ -2,7 +2,7 @@ module github.com/taylor840326/server-node-checker-plugins
 
 go 1.24.0
 
-require github.com/taylor840326/server-node-checker v0.5.1
+require github.com/taylor840326/server-node-checker v0.6.0
 
 require (
 	github.com/kr/fs v0.1.0 // indirect

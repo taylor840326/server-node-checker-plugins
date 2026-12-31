@@ -24,7 +24,7 @@ import (
 var Descriptor = plugin.Descriptor{
 	Name:        "iperf2",
 	Category:    "network",
-	Version:     "1.0.0",
+	Version:     "1.1.0",
 	Description: "Ethernet full-mesh throughput check using iperf2 and ethtool",
 	Checks:      []string{"iperf2"},
 	Pairwise:    true,
@@ -67,10 +67,18 @@ func (p *Plugin) Analyze(ctx context.Context, data plugin.Data, c criteria.Crite
 // Describe renders the planned method line.
 func (p *Plugin) Describe(options map[string]any, _ time.Duration) string {
 	nics := optionNics(options)
+	nicLabel := strings.Join(nics, ",")
+	pairMode := strings.TrimSpace(plugin.OptionString(options, "pairMode"))
+	if pairMode == "" {
+		pairMode = "same-device"
+	}
+	if pairMode == "cross-device" && len(nics) == 0 {
+		nicLabel = "all configured NICs"
+	}
 	port := optionInt(options, "port", 5001)
 	streams := optionInt(options, "streams", 32)
-	return fmt.Sprintf("iperf -i1 -s · serial pairs · -R · %s · port %d · -P %d",
-		strings.Join(nics, ","), port, streams)
+	return fmt.Sprintf("iperf -i1 -s · pairMode %s · serial pairs · -R · %s · port %d · -P %d",
+		pairMode, nicLabel, port, streams)
 }
 
 func optionNics(options map[string]any) []string {
@@ -79,6 +87,9 @@ func optionNics(options map[string]any) []string {
 	}
 	if nic := plugin.OptionString(options, "nic"); nic != "" {
 		return []string{nic}
+	}
+	if mode := strings.TrimSpace(plugin.OptionString(options, "pairMode")); mode == "cross-device" {
+		return nil
 	}
 	return []string{"eth0"}
 }
@@ -222,6 +233,13 @@ func (p *Plugin) Client(ctx context.Context, env *plugin.Env, test plugin.PairTe
 	// the client itself is the initiator.
 	baseline := test.BaselineMbps
 	if baseline <= 0 {
+		if override, ok, oerr := plugin.BaselineOverride(env.Options, test.NIC); oerr != nil {
+			return skipData(test, fmt.Sprintf("baselineMbps: %v", oerr), threshold), nil
+		} else if ok {
+			baseline = override
+		}
+	}
+	if baseline <= 0 {
 		if test.BaselineNote != "" {
 			return skipData(test, test.BaselineNote, threshold), nil
 		}
@@ -276,7 +294,8 @@ func (p *Plugin) Client(ctx context.Context, env *plugin.Env, test plugin.PairTe
 		note = ""
 	}
 	pr := plugin.PairResult{
-		NIC: test.NIC, From: test.Source(), To: test.Target(), Reverse: test.Reverse,
+		NIC: test.NIC, ClientNIC: firstNIC(test.ClientNIC, test.NIC), ServerNIC: firstNIC(test.ServerNIC, test.NIC),
+		From: test.Source(), To: test.Target(), Reverse: test.Reverse,
 		Client: test.Client, Server: test.Server,
 		SumMbps: sumMbps, BaselineMbps: baseline, UtilizationPercent: util,
 		ThresholdPercent: threshold, Verdict: verdict, Note: note,
@@ -301,7 +320,8 @@ func thresholdOrDefault(options map[string]any) float64 {
 
 func skipData(test plugin.PairTest, note string, threshold float64) plugin.Data {
 	pr := plugin.PairResult{
-		NIC: test.NIC, From: test.Source(), To: test.Target(), Reverse: test.Reverse,
+		NIC: test.NIC, ClientNIC: firstNIC(test.ClientNIC, test.NIC), ServerNIC: firstNIC(test.ServerNIC, test.NIC),
+		From: test.Source(), To: test.Target(), Reverse: test.Reverse,
 		Client: test.Client, Server: test.Server,
 		ThresholdPercent: threshold, Verdict: plugin.Skip, Note: note,
 	}
@@ -309,6 +329,13 @@ func skipData(test plugin.PairTest, note string, threshold float64) plugin.Data 
 		Pairs:  []plugin.PairResult{pr},
 		Labels: map[string]string{"verdict": string(plugin.Skip)},
 	}
+}
+
+func firstNIC(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
 }
 
 var bandwidthRe = regexp.MustCompile(`(?i)([0-9]+(?:\.[0-9]+)?)\s*([KMG]?)bits/sec`)

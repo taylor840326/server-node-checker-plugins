@@ -31,7 +31,7 @@ jobs:
         with:
           repository: taylor840326/server-node-checker
           path: main
-          ref: v0.5.1
+          ref: v0.6.0
 
       - name: Set up Go
         uses: actions/setup-go@v5

@@ -4,7 +4,7 @@
 
 [snc（server-node-checker）](https://github.com/taylor840326/server-node-checker) 的官方插件仓库。
 
-Release 二进制：[plugins-v0.1.4](https://github.com/taylor840326/server-node-checker-plugins/releases/tag/plugins-v0.1.4)
+Release 二进制：[plugins-v0.1.5](https://github.com/taylor840326/server-node-checker-plugins/releases/tag/plugins-v0.1.5)
 （全部 15 个插件的 `snc-plugin-<name>-linux-{amd64,arm64}` + `SHA256SUMS`）。
 `snc` 默认预置 `official` 仓库；执行一次 `snc plugins update --yes` 即可下载并校验这些二进制。
 
@@ -28,7 +28,7 @@ scripts/build-stress-ng.sh   Linux 静态 stress-ng 构建脚本（工具发布�
 | connectivity | 1.0.0 | 连通性 / 内核探测 |
 | cpu | 1.0.0 | CPU 饱和压测（stress-ng） |
 | memory | 1.0.2 | 内存饱和压测（stress-ng） |
-| iperf2 | 1.0.0 | 以太网全网状打流测试（iperf2 + ethtool，runner 集中式两两调度） |
+| iperf2 | 1.1.0 | 以太网打流测试（iperf2 + ethtool，runner 集中式两两调度；`same-device` 全网状或 `cross-device` 跨网卡跨网段配对；支持 bond/VLAN/veth 网卡名） |
 | example | 1.0.0 | 示例插件（example 场景未引用） |
 | amd-cpu | 1.0.0 | AMD EPYC CPU 平台、x2APIC、SMT 与 cpufreq governor |
 | amd-memory | 1.0.0 | AMD EPYC 每插槽 DIMM 数量（dmidecode） |
