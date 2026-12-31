@@ -31,7 +31,7 @@ jobs:
         with:
           repository: taylor840326/server-node-checker
           path: main
-          ref: v0.6.0
+          ref: v0.6.1
 
       - name: Set up Go
         uses: actions/setup-go@v5
@@ -46,6 +46,9 @@ jobs:
 
       - name: Test
         run: go test -count=1 ./...
+
+      - name: Plugin documentation & skills gate
+        run: go test -count=1 -run '^TestPluginDocsComplete$' .
 
       - name: Build static plugin binaries
         run: |

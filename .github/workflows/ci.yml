@@ -67,6 +67,9 @@ jobs:
       - name: Unit tests (race detector)
         run: go test -race -count=1 ./...
 
+      - name: Plugin documentation & skills gate
+        run: go test -count=1 -run '^TestPluginDocsComplete$' .
+
       - name: Cross-compile plugin binaries (linux/amd64, linux/arm64)
         run: |
           set -euo pipefail
