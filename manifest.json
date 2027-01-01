@@ -25,7 +25,17 @@
       "versionArgs": [
         "--version"
       ],
-      "versionPattern": "([0-9]+\\.[0-9]+(\\.[0-9]+)?)"
+      "versionPattern": "([0-9]+\\.[0-9]+(\\.[0-9]+)?)",
+      "repo": "taylor840326/server-node-checker-plugins",
+      "releaseTag": "tools-iperf2-2.2.2",
+      "assets": {
+        "linux/amd64": "iperf2-linux-amd64",
+        "linux/arm64": "iperf2-linux-arm64"
+      },
+      "sha256": {
+        "linux/amd64": "7ba706ff6332cab8f51d59cccece30c36687b0240f6ff3e2e30fbc45bbb10f1e",
+        "linux/arm64": "133a1a354e09be55c85b96135540d4c400ab03d23620c8f86063d407335e7be4"
+      }
     },
     "ethtool": {
       "minVersion": "5.0",
@@ -35,7 +45,17 @@
       "versionArgs": [
         "--version"
       ],
-      "versionPattern": "([0-9]+\\.[0-9]+(\\.[0-9]+)?)"
+      "versionPattern": "([0-9]+\\.[0-9]+(\\.[0-9]+)?)",
+      "repo": "taylor840326/server-node-checker-plugins",
+      "releaseTag": "tools-ethtool-7.2",
+      "assets": {
+        "linux/amd64": "ethtool-linux-amd64",
+        "linux/arm64": "ethtool-linux-arm64"
+      },
+      "sha256": {
+        "linux/amd64": "94e71a65ba2736db7109fb52c741b100069423d729df5bd8fc3d6dae9a257673",
+        "linux/arm64": "068094b42a788c7bff98b23e6b1391412367feeae0c0c1674c3ecc2ed99a93c5"
+      }
     },
     "smartmontools": {
       "minVersion": "7.0",
