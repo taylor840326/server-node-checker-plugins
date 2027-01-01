@@ -1,9 +1,9 @@
 ---
-name: cpu
+name: stress-ng-cpu
 description: "CPU saturation stress check with stress-ng and criteria-based verdicts · 基于 stress-ng 的 CPU 饱和压力检查与规则判定"
 ---
 
-# cpu
+# stress-ng-cpu
 
 ## English
 
@@ -57,8 +57,8 @@ snc check --scenario example --only-check cpu --duration 10m \
 
 ### Docs
 
-- [README.md](../../docs/cpu/README.md)
-- [README.zh-CN.md](../../docs/cpu/README.zh-CN.md)
+- [README.md](../../docs/stress-ng-cpu/README.md)
+- [README.zh-CN.md](../../docs/stress-ng-cpu/README.zh-CN.md)
 
 ## 中文
 
@@ -112,5 +112,5 @@ snc check --scenario example --only-check cpu --duration 10m \
 
 ### 文档
 
-- [README.md](../../docs/cpu/README.md)
-- [README.zh-CN.md](../../docs/cpu/README.zh-CN.md)
+- [README.md](../../docs/stress-ng-cpu/README.md)
+- [README.zh-CN.md](../../docs/stress-ng-cpu/README.zh-CN.md)

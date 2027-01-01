@@ -1,8 +1,8 @@
 English | [简体中文](README.zh-CN.md)
 
-# cpu
+# stress-ng-cpu
 
-`cpu` runs a CPU saturation stress test with `stress-ng` on the target node for the configured duration, samples CPU busyness from `/proc/stat`, and reports metrics that are judged by criteria rules: compute errors and exit code must be zero, and CPU busyness should reach at least 95%.
+`stress-ng-cpu` runs a CPU saturation stress test with `stress-ng` on the target node for the configured duration, samples CPU busyness from `/proc/stat`, and reports metrics that are judged by criteria rules: compute errors and exit code must be zero, and CPU busyness should reach at least 95%.
 
 ## Checks and verdicts
 
@@ -72,7 +72,7 @@ Bundled `example` scenario (`cpu` check: `fast` 1h, `durable` 24h):
 
 ```yaml
     - name: cpu
-      plugin: cpu
+      plugin: stress-ng-cpu
       enabled: true
       profiles:
         fast:    { duration: 1h }
@@ -107,6 +107,7 @@ snc deps install --scenario example --config nodes.yaml --yes
 
 ## Notes
 
+- Plugin renamed from `cpu` to `stress-ng-cpu` in `plugins-v0.1.11` (version 2.0.0). The check ID remains `cpu`, so `--only-check cpu`, `--check-param cpu.*` and criteria keys do not change.
 - This is a stress test, not a benchmark: with the default `workers: 0` it drives all CPUs for the whole duration and can degrade co-located workloads. Run it in a maintenance window and approve it with `--yes`; `--dry-run` previews the plan without touching nodes.
 - `--yes` is required for stress-test runs; the allowed `--duration` range is `1m`–`168h`; there are no per-check duration flags.
 - `cpu_busy_percent < 95` is only a `WARN`; non-zero stress-ng exit code or counted error lines are `FAIL`.

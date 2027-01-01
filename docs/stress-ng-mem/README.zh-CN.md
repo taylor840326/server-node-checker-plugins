@@ -1,8 +1,8 @@
 [English](README.md) | 简体中文
 
-# memory
+# stress-ng-mem
 
-`memory` 使用 `stress-ng --vm` 在目标节点上执行指定时长的内存饱和与数据反复读写压力测试，从 `/proc/meminfo` 采样内存使用率、从 `/proc/vmstat` 统计 OOM kill 次数，并上报由 criteria 规则判定的指标。
+`stress-ng-mem` 使用 `stress-ng --vm` 在目标节点上执行指定时长的内存饱和与数据反复读写压力测试，从 `/proc/meminfo` 采样内存使用率、从 `/proc/vmstat` 统计 OOM kill 次数，并上报由 criteria 规则判定的指标。
 
 ## 检查项与判定
 
@@ -75,7 +75,7 @@
 
 ```yaml
     - name: memory
-      plugin: memory
+      plugin: stress-ng-mem
       enabled: true
       profiles:
         fast:    { duration: 1h }
@@ -110,6 +110,7 @@ snc deps install --scenario example --config nodes.yaml --yes
 
 ## 注意事项
 
+- 插件在 `plugins-v0.1.11` 中由 `memory` 更名为 `stress-ng-mem`（版本 2.0.0）。检查项 ID 仍为 `memory`，因此 `--only-check memory`、`--check-param memory.*` 与 criteria 的键无需调整。
 - 这是压力测试而非基准测试：它会分配并持续反复读写整机内存约 `targetPercent` 百分比（`--vm-keep --vm-method`），可能把主机推入内存压力、swap 抖动或 OOM kill。请在维护窗口执行并用 `--yes` 确认；`--dry-run` 只预览计划不触碰节点。
 - 压力测试运行必须显式给出 `--yes`；`--duration` 允许范围 `1m`–`168h`；不提供按检查项覆盖时长的参数。
 - 默认规则没有 `WARN`：检查只会给出 `PASS`、`FAIL` 或 `ERROR`（指标缺失/采集失败）。在默认规则 `peak_mem_percent >= 80` 下，`peak_mem_percent < 80` 判为 `FAIL`。

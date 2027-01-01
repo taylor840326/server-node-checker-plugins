@@ -8,15 +8,15 @@ import (
 	"github.com/taylor840326/server-node-checker-plugins/plugins/amd-memory"
 	"github.com/taylor840326/server-node-checker-plugins/plugins/amd-numa"
 	"github.com/taylor840326/server-node-checker-plugins/plugins/connectivity"
-	"github.com/taylor840326/server-node-checker-plugins/plugins/cpu"
 	"github.com/taylor840326/server-node-checker-plugins/plugins/datadisk"
 	"github.com/taylor840326/server-node-checker-plugins/plugins/dmi"
 	"github.com/taylor840326/server-node-checker-plugins/plugins/example"
 	"github.com/taylor840326/server-node-checker-plugins/plugins/host-baseline"
 	"github.com/taylor840326/server-node-checker-plugins/plugins/iperf2"
 	"github.com/taylor840326/server-node-checker-plugins/plugins/ipmi"
-	"github.com/taylor840326/server-node-checker-plugins/plugins/memory"
 	"github.com/taylor840326/server-node-checker-plugins/plugins/nic-link"
+	stressngcpu "github.com/taylor840326/server-node-checker-plugins/plugins/stress-ng-cpu"
+	stressngmem "github.com/taylor840326/server-node-checker-plugins/plugins/stress-ng-mem"
 	"github.com/taylor840326/server-node-checker-plugins/plugins/sysdisk"
 	"github.com/taylor840326/server-node-checker/pkg/plugin"
 	"github.com/taylor840326/server-node-checker/pkg/plugin/plugintest"
@@ -28,8 +28,8 @@ func TestConformance(t *testing.T) {
 		factory func() plugin.Plugin
 	}{
 		{"connectivity", connectivity.New},
-		{"cpu", cpu.New},
-		{"memory", memory.New},
+		{"stress-ng-cpu", stressngcpu.New},
+		{"stress-ng-mem", stressngmem.New},
 		{"example", example.New},
 		{"iperf2", iperf2.New},
 		{"amd-cpu", amdcpu.New},
@@ -51,7 +51,7 @@ func TestConformance(t *testing.T) {
 }
 
 func TestRegistered(t *testing.T) {
-	for _, name := range []string{"connectivity", "cpu", "memory", "example", "iperf2", "amd-cpu", "amd-memory", "amd-numa", "amd-iommu", "sysdisk", "datadisk", "host-baseline", "dmi", "nic-link", "ipmi"} {
+	for _, name := range []string{"connectivity", "stress-ng-cpu", "stress-ng-mem", "example", "iperf2", "amd-cpu", "amd-memory", "amd-numa", "amd-iommu", "sysdisk", "datadisk", "host-baseline", "dmi", "nic-link", "ipmi"} {
 		if _, ok := plugin.Get(name); !ok {
 			t.Errorf("plugin %q is not registered", name)
 		}
@@ -62,9 +62,9 @@ func TestRegistered(t *testing.T) {
 		}
 	}
 	// Catalogs must not register the demo example plugin.
-	cfg := connectDescriptor(t, "cpu")
+	cfg := connectDescriptor(t, "stress-ng-cpu")
 	if len(cfg.Requirements) == 0 {
-		t.Error("cpu plugin should declare requirements")
+		t.Error("stress-ng-cpu plugin should declare requirements")
 	}
 }
 

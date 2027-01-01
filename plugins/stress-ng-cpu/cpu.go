@@ -1,5 +1,5 @@
-// Package cpu implements the CPU saturation stress check using stress-ng.
-package cpu
+// Package stressngcpu implements the CPU saturation stress check using stress-ng.
+package stressngcpu
 
 import (
 	"context"
@@ -15,11 +15,11 @@ import (
 	"github.com/taylor840326/server-node-checker/pkg/plugin"
 )
 
-// Descriptor is the static metadata of the cpu plugin.
+// Descriptor is the static metadata of the stress-ng-cpu plugin.
 var Descriptor = plugin.Descriptor{
-	Name:        "cpu",
+	Name:        "stress-ng-cpu",
 	Category:    "cpu",
-	Version:     "1.0.0",
+	Version:     "2.0.0",
 	Description: "CPU saturation stress check using stress-ng",
 	Checks:      []string{"cpu"},
 	Requirements: []plugin.Requirement{{
@@ -34,12 +34,12 @@ var Descriptor = plugin.Descriptor{
 	Order: 20,
 }
 
-// Plugin is the cpu stress plugin.
+// Plugin is the stress-ng-cpu stress plugin.
 type Plugin struct {
 	plugin.Base
 }
 
-// New returns a new cpu plugin instance.
+// New returns a new stress-ng-cpu plugin instance.
 func New() plugin.Plugin { return &Plugin{Base: plugin.Base{Desc: Descriptor}} }
 
 func init() { plugin.Register(New) }

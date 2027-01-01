@@ -1,7 +1,7 @@
-// Package memory implements the memory saturation + churn stress check using
+// Package stressngmem implements the memory saturation + churn stress check using
 // stress-ng (see docs/architecture/architecture.md §7.4 and D-25: the target
 // is expressed against MemTotal).
-package memory
+package stressngmem
 
 import (
 	"context"
@@ -17,11 +17,11 @@ import (
 	"github.com/taylor840326/server-node-checker/pkg/plugin"
 )
 
-// Descriptor is the static metadata of the memory plugin.
+// Descriptor is the static metadata of the stress-ng-mem plugin.
 var Descriptor = plugin.Descriptor{
-	Name:        "memory",
+	Name:        "stress-ng-mem",
 	Category:    "memory",
-	Version:     "1.0.2",
+	Version:     "2.0.0",
 	Description: "Memory saturation and data churn stress check using stress-ng",
 	Checks:      []string{"memory"},
 	Requirements: []plugin.Requirement{{
@@ -36,12 +36,12 @@ var Descriptor = plugin.Descriptor{
 	Order: 30,
 }
 
-// Plugin is the memory stress plugin.
+// Plugin is the stress-ng-mem stress plugin.
 type Plugin struct {
 	plugin.Base
 }
 
-// New returns a new memory plugin instance.
+// New returns a new stress-ng-mem plugin instance.
 func New() plugin.Plugin { return &Plugin{Base: plugin.Base{Desc: Descriptor}} }
 
 func init() { plugin.Register(New) }

@@ -1,8 +1,8 @@
 English | [简体中文](README.zh-CN.md)
 
-# memory
+# stress-ng-mem
 
-`memory` runs a memory saturation and data-churn stress test with `stress-ng --vm` on the target node for the configured duration, samples memory usage from `/proc/meminfo`, counts OOM kills from `/proc/vmstat`, and reports metrics that are judged by criteria rules.
+`stress-ng-mem` runs a memory saturation and data-churn stress test with `stress-ng --vm` on the target node for the configured duration, samples memory usage from `/proc/meminfo`, counts OOM kills from `/proc/vmstat`, and reports metrics that are judged by criteria rules.
 
 ## Checks and verdicts
 
@@ -75,7 +75,7 @@ Bundled `example` scenario (`memory` check: `fast` 1h, `durable` 24h):
 
 ```yaml
     - name: memory
-      plugin: memory
+      plugin: stress-ng-mem
       enabled: true
       profiles:
         fast:    { duration: 1h }
@@ -110,6 +110,7 @@ snc deps install --scenario example --config nodes.yaml --yes
 
 ## Notes
 
+- Plugin renamed from `memory` to `stress-ng-mem` in `plugins-v0.1.11` (version 2.0.0). The check ID remains `memory`, so `--only-check memory`, `--check-param memory.*` and criteria keys do not change.
 - This is a stress test, not a benchmark: it allocates and continuously churns roughly `targetPercent` percent of the whole machine's memory (`--vm-keep --vm-method`), which can push the host into memory pressure, swapping, or OOM kills. Run it in a maintenance window and approve it with `--yes`; `--dry-run` previews the plan without touching nodes.
 - `--yes` is required for stress-test runs; the allowed `--duration` range is `1m`–`168h`; there are no per-check duration flags.
 - The default rules have no `WARN`: the check yields `PASS`, `FAIL`, or `ERROR` (missing metric/collection failure). `peak_mem_percent < 80` is a `FAIL` under the default rule `peak_mem_percent >= 80`.

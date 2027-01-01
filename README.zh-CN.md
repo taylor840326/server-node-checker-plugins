@@ -28,8 +28,8 @@ scripts/build-stress-ng.sh   Linux 静态 stress-ng 构建脚本（工具发布�
 | 名称 | 版本 | 说明 |
 |------|---------|-------------|
 | connectivity | 1.0.0 | 连通性 / 内核探测 |
-| cpu | 1.0.0 | CPU 饱和压测（stress-ng） |
-| memory | 1.0.2 | 内存饱和压测（stress-ng） |
+| stress-ng-cpu | 2.0.0 | CPU 饱和压测（stress-ng）；检查项 id 为 `cpu` |
+| stress-ng-mem | 2.0.0 | 内存饱和压测（stress-ng）；检查项 id 为 `memory` |
 | iperf2 | 1.1.0 | 以太网打流测试（iperf2 + ethtool，runner 集中式两两调度；`same-device` 全网状或 `cross-device` 跨网卡跨网段配对；支持 bond/VLAN/veth 网卡名） |
 | example | 1.0.0 | 示例插件（example 场景未引用） |
 | amd-cpu | 1.0.0 | AMD EPYC CPU 平台、x2APIC、SMT 与 cpufreq governor |
@@ -60,7 +60,7 @@ scripts/build-stress-ng.sh   Linux 静态 stress-ng 构建脚本（工具发布�
 
 ## 外部工具
 
-`manifest.json` 钉扎了 `snc deps check|install` 与 `snc check --install-deps` 为插件声明外部工具（`cpu` / `memory` 的 `stress-ng >= 0.18.0`；`iperf2` 的 `iperf >= 2.1.0` 与 `ethtool >= 1.0`；`nic-link` 的 `ethtool >= 5.0`；`sysdisk` / `datadisk` 的 `smartmontools >= 7.0`；`amd-memory` / `dmi` 的 `dmidecode >= 3.0`；`ipmi` 的 `ipmitool >= 1.8.18`；均通过 apt/dnf 安装）所使用的 GitHub Release 资产。执行 `snc plugins add|update --yes` 添加或更新插件仓库时，`snc` 还会将其 `manifest.json` 缓存到本地插件数据目录，并从提供对应插件的仓库解析每个工具定义。
+`manifest.json` 钉扎了 `snc deps check|install` 与 `snc check --install-deps` 为插件声明外部工具（`stress-ng-cpu` / `stress-ng-mem` 的 `stress-ng >= 0.18.0`；`iperf2` 的 `iperf >= 2.1.0` 与 `ethtool >= 1.0`；`nic-link` 的 `ethtool >= 5.0`；`sysdisk` / `datadisk` 的 `smartmontools >= 7.0`；`amd-memory` / `dmi` 的 `dmidecode >= 3.0`；`ipmi` 的 `ipmitool >= 1.8.18`；均通过 apt/dnf 安装）所使用的 GitHub Release 资产。执行 `snc plugins add|update --yes` 添加或更新插件仓库时，`snc` 还会将其 `manifest.json` 缓存到本地插件数据目录，并从提供对应插件的仓库解析每个工具定义。
 
 运行 "Tools Release" 工作流（`.github/workflows/tools-release.yml`）可发布或刷新工具资产：它会为 linux/amd64 和 linux/arm64 构建静态 `stress-ng` 二进制，在本仓库创建或更新 `tools-stress-ng-<ver>` release，并把生成的 `releaseTag` / `sha256` 钉扎到 main 分支的 `manifest.json`。
 

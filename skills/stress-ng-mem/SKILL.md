@@ -1,9 +1,9 @@
 ---
-name: memory
+name: stress-ng-mem
 description: "Memory saturation and data-churn stress check with stress-ng and criteria-based verdicts · 基于 stress-ng 的内存饱和与数据反复读写压力检查及规则判定"
 ---
 
-# memory
+# stress-ng-mem
 
 ## English
 
@@ -59,8 +59,8 @@ snc check --scenario example --only-check memory --duration 1m \
 
 ### Docs
 
-- [README.md](../../docs/memory/README.md)
-- [README.zh-CN.md](../../docs/memory/README.zh-CN.md)
+- [README.md](../../docs/stress-ng-mem/README.md)
+- [README.zh-CN.md](../../docs/stress-ng-mem/README.zh-CN.md)
 
 ## 中文
 
@@ -116,5 +116,5 @@ snc check --scenario example --only-check memory --duration 1m \
 
 ### 文档
 
-- [README.md](../../docs/memory/README.md)
-- [README.zh-CN.md](../../docs/memory/README.zh-CN.md)
+- [README.md](../../docs/stress-ng-mem/README.md)
+- [README.zh-CN.md](../../docs/stress-ng-mem/README.zh-CN.md)

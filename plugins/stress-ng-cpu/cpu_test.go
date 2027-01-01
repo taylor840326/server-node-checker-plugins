@@ -1,4 +1,4 @@
-package cpu
+package stressngcpu
 
 import (
 	"context"

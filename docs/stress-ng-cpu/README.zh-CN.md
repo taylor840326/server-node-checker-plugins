@@ -1,8 +1,8 @@
 [English](README.md) | 简体中文
 
-# cpu
+# stress-ng-cpu
 
-`cpu` 使用 `stress-ng` 在目标节点上执行指定时长的 CPU 饱和压力测试，从 `/proc/stat` 采样 CPU 忙碌率，并上报由 criteria 规则判定的指标：计算错误数与退出码必须为 0，CPU 忙碌率应达到至少 95%。
+`stress-ng-cpu` 使用 `stress-ng` 在目标节点上执行指定时长的 CPU 饱和压力测试，从 `/proc/stat` 采样 CPU 忙碌率，并上报由 criteria 规则判定的指标：计算错误数与退出码必须为 0，CPU 忙碌率应达到至少 95%。
 
 ## 检查项与判定
 
@@ -72,7 +72,7 @@
 
 ```yaml
     - name: cpu
-      plugin: cpu
+      plugin: stress-ng-cpu
       enabled: true
       profiles:
         fast:    { duration: 1h }
@@ -107,6 +107,7 @@ snc deps install --scenario example --config nodes.yaml --yes
 
 ## 注意事项
 
+- 插件在 `plugins-v0.1.11` 中由 `cpu` 更名为 `stress-ng-cpu`（版本 2.0.0）。检查项 ID 仍为 `cpu`，因此 `--only-check cpu`、`--check-param cpu.*` 与 criteria 的键无需调整。
 - 这是压力测试而非基准测试：默认 `workers: 0` 会在整个时长内压满所有 CPU，可能影响同机其他业务。请在维护窗口执行并用 `--yes` 确认；`--dry-run` 只预览计划不触碰节点。
 - 压力测试运行必须显式给出 `--yes`；`--duration` 允许范围 `1m`–`168h`；不提供按检查项覆盖时长的参数。
 - `cpu_busy_percent < 95` 只是 `WARN`；stress-ng 退出码非零或错误行计数非零为 `FAIL`。

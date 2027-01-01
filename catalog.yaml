@@ -22,9 +22,9 @@ plugins:
       linux/arm64:
         file: snc-plugin-connectivity-linux-arm64
         sha256: 34f2cb14ac9627ba2690569386c7fdc4e8a0b143263353b13db582d019d552dd
-  - name: cpu
+  - name: stress-ng-cpu
     category: cpu
-    version: 1.0.0
+    version: 2.0.0
     description: CPU saturation stress check using stress-ng
     checks: [cpu]
     order: 20
@@ -62,14 +62,14 @@ plugins:
     platforms: [linux/amd64, linux/arm64]
     assets:
       linux/amd64:
-        file: snc-plugin-cpu-linux-amd64
-        sha256: e1f72b97840a8a76c37a7912e5c730caf1248284c805ed82df884b202f14dcd6
+        file: snc-plugin-stress-ng-cpu-linux-amd64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
       linux/arm64:
-        file: snc-plugin-cpu-linux-arm64
-        sha256: 3a3f5849cddc0d13167534a132ae457806fafedcc72b8c5287b979bd9045407f
-  - name: memory
+        file: snc-plugin-stress-ng-cpu-linux-arm64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  - name: stress-ng-mem
     category: memory
-    version: 1.0.2
+    version: 2.0.0
     description: Memory saturation and data churn stress check using stress-ng
     checks: [memory]
     order: 30
@@ -111,11 +111,11 @@ plugins:
     platforms: [linux/amd64, linux/arm64]
     assets:
       linux/amd64:
-        file: snc-plugin-memory-linux-amd64
-        sha256: 9a00b09148f1988744ff180d3660fb5714e83b8e0a486a479d4a010532c029e8
+        file: snc-plugin-stress-ng-mem-linux-amd64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
       linux/arm64:
-        file: snc-plugin-memory-linux-arm64
-        sha256: 530473afc966209f1d654094ba2dc845b66aa700e9da4aedf1b2919c52c8b9d2
+        file: snc-plugin-stress-ng-mem-linux-arm64
+        sha256: 0000000000000000000000000000000000000000000000000000000000000000
   - name: iperf2
     category: network
     version: 2.0.0

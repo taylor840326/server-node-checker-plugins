@@ -31,8 +31,8 @@ scripts/build-stress-ng.sh   static Linux stress-ng build (tools release)
 | name | version | description |
 |------|---------|-------------|
 | connectivity | 1.0.0 | connection / kernel probe |
-| cpu | 1.0.0 | CPU saturation stress check (stress-ng) |
-| memory | 1.0.2 | memory saturation stress check (stress-ng) |
+| stress-ng-cpu | 2.0.0 | CPU saturation stress check (stress-ng); check id `cpu` |
+| stress-ng-mem | 2.0.0 | memory saturation stress check (stress-ng); check id `memory` |
 | iperf2 | 1.1.0 | Ethernet throughput check (iperf2 + ethtool, runner-orchestrated pairwise; `same-device` full-mesh or `cross-device` different-NIC/different-subnet pairs; bond/VLAN/veth NIC names) |
 | example | 1.0.0 | demo plugin (not referenced by the example scenario) |
 | amd-cpu | 1.0.0 | AMD EPYC CPU platform, x2APIC, SMT and cpufreq governor |
@@ -83,7 +83,7 @@ missing. Tool releases use `.github/release-notes/tools-stress-ng-<version>.md`.
 
 `manifest.json` pins the GitHub Release assets that `snc deps check|install`
 and `snc check --install-deps` use for external tools declared by plugins
-(`stress-ng >= 0.18.0` for `cpu` / `memory`; `iperf >= 2.1.0` and `ethtool >= 1.0` for `iperf2`; `ethtool >= 5.0` for `nic-link`; `smartmontools >= 7.0` for `sysdisk` / `datadisk`; `dmidecode >= 3.0` for `amd-memory` / `dmi`; `ipmitool >= 1.8.18` for `ipmi`; apt/dnf packages). When a plugin repository is
+(`stress-ng >= 0.18.0` for `stress-ng-cpu` / `stress-ng-mem`; `iperf >= 2.1.0` and `ethtool >= 1.0` for `iperf2`; `ethtool >= 5.0` for `nic-link`; `smartmontools >= 7.0` for `sysdisk` / `datadisk`; `dmidecode >= 3.0` for `amd-memory` / `dmi`; `ipmitool >= 1.8.18` for `ipmi`; apt/dnf packages). When a plugin repository is
 added or updated with `snc plugins add|update --yes`, `snc` also caches its
 `manifest.json` under the local plugin data directory, and resolves each
 tool definition from the repository that supplied the requiring plugin.
