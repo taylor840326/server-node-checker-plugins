@@ -39,7 +39,8 @@
 
 - 平台：`linux/amd64`、`linux/arm64`（插件二进制 `snc-plugin-iperf2-linux-{amd64,arm64}`）。
 - `catalog.yaml` 与插件描述符声明 `iperf >= 2.1.0`、`ethtool >= 1.0`，apt/dnf 包名分别为 `iperf` 和 `ethtool`。`manifest.json` 里还有一个共享的 `ethtool` 规格 `minVersion: 5.0`（供 `nic-link` 使用）；iperf2 自身的要求是 `ethtool >= 1.0`。
-- 通过 snc 安装（依赖依据插件仓库 manifest 与 apt/dnf 解析）：
+- 优先使用静态版本：`snc` 从 `tools-iperf2-2.2.2` GitHub Release 下载 `iperf2-linux-<arch>` 并安装为 `/usr/local/bin/iperf`；`ethtool` 使用 `tools-ethtool-7.2` 钉扎的静态资产（与 `nic-link` 共用）。两者都会按 `manifest.json` 中的 sha256 校验，安装后重新探测版本。GitHub 资产或 Release 不可用时，依次回退到 apt、dnf。
+- 通过 snc 安装（依赖依据插件仓库 manifest 解析，优先下载 GitHub 静态资产，再回退 apt/dnf）：
 
 ```bash
 snc deps check --scenario example --config nodes.yaml
@@ -48,7 +49,17 @@ snc deps install --scenario example --config nodes.yaml --yes
 snc check --scenario example --config nodes.yaml --install-deps --yes
 ```
 
-`--install-deps` 必须与 `--yes` 一起使用。手动安装：在目标节点上以 root/sudo 执行 `apt-get install -y iperf ethtool` 或 `dnf install -y iperf ethtool`。
+`--install-deps` 必须与 `--yes` 一起使用。在 `linux/amd64` 节点上手动安装静态版本（ARM 节点改用 `arm64` 资产名）：
+
+```bash
+curl -fLO https://github.com/taylor840326/server-node-checker-plugins/releases/download/tools-iperf2-2.2.2/iperf2-linux-amd64
+curl -fLO https://github.com/taylor840326/server-node-checker-plugins/releases/download/tools-ethtool-7.2/ethtool-linux-amd64
+sudo install -m 0755 iperf2-linux-amd64 /usr/local/bin/iperf
+sudo install -m 0755 ethtool-linux-amd64 /usr/local/bin/ethtool
+iperf --version && ethtool --version
+```
+
+包管理器备选安装：在目标节点上以 root/sudo 执行 `apt-get install -y iperf ethtool` 或 `dnf install -y iperf ethtool`。
 
 - 基线探测以 sudo 执行 `ethtool`；`iperf` 服务端/客户端命令不需要 sudo。不会向节点写入任何文件，但检查会产生 TCP 流量。
 

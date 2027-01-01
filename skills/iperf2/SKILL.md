@@ -15,7 +15,7 @@ Use this plugin when the task is to validate real Ethernet throughput between a 
 
 - Every participating node (≥ 2 nodes, control node included) must be Linux, reachable via SSH, and listed in `nodes.yaml` with a reachable address and explicit `role: control` on one node (the local `127.0.0.1` auto-control node is rejected).
 - NIC addresses live only in the scenario check option `options.nics.<node>.<nic>: <IP or IP/CIDR>` (a node → NIC → address map matching `nodes.yaml` node names; plain IPv4 defaults to `/24`, IPv6 to `/64`). `nodes.yaml` must not contain `nics` (rejected with a migration hint); legacy `options.nic` and list/string `options.nics` are rejected. Used keys: `eth0`/`eth1`, `bond0`, VLAN-like `eth1.3100`, veth-like names.
-- Tools on all nodes: `iperf` (iperf2) >= 2.1.0 (`-R` support) and `ethtool` >= 1.0. Install with `snc check ... --install-deps --yes`, `snc deps install --scenario <name> --config nodes.yaml --yes`, `snc deps check ...`, or `apt-get/dnf install -y iperf ethtool`.
+- Tools on all nodes: `iperf` (iperf2) >= 2.1.0 (`-R` support) and `ethtool` >= 1.0. Install with `snc check ... --install-deps --yes`, `snc deps install --scenario <name> --config nodes.yaml --yes`, or `snc deps check ...`. `snc` prefers the static Linux assets from the plugin repository (`tools-iperf2-2.2.2` / `tools-ethtool-7.2` releases, installed as `/usr/local/bin/iperf` and `/usr/local/bin/ethtool` with sha256 verification) and falls back to apt/dnf when an asset or release is unavailable; manual package install is `apt-get/dnf install -y iperf ethtool`.
 - Sudo: `ethtool` baseline probing runs with sudo; `iperf` server/client run without sudo. The check writes no files but generates full-rate TCP traffic and needs `--yes`.
 
 ### Options
@@ -121,7 +121,7 @@ options:
 
 - 所有参与节点（≥ 2 个，含控制节点）必须是 Linux、可 SSH 访问，并在 `nodes.yaml` 中配置可达地址；其中一个节点必须显式写 `role: control`（自动添加的本地 `127.0.0.1` 控制节点会被拒绝）。
 - 网卡地址只配置在场景检查项参数 `options.nics.<node>.<nic>: <IP 或 IP/CIDR>`（节点名必须与 `nodes.yaml` 一致；纯 IPv4 默认 `/24`，IPv6 默认 `/64`）。`nodes.yaml` 中禁止写 `nics`（会被拒绝并提示迁移）；旧参数 `options.nic` 与列表/字符串形式 `options.nics` 均被拒绝。常用键：`eth0`/`eth1`、`bond0`、VLAN 形式 `eth1.3100`、veth 形式名称。
-- 所有节点需要工具：`iperf`（iperf2）>= 2.1.0（`-R` 支持）与 `ethtool` >= 1.0。安装方式：`snc check ... --install-deps --yes`、`snc deps install --scenario <name> --config nodes.yaml --yes`、`snc deps check ...`，或 `apt-get/dnf install -y iperf ethtool`。
+- 所有节点需要工具：`iperf`（iperf2）>= 2.1.0（`-R` 支持）与 `ethtool` >= 1.0。安装方式：`snc check ... --install-deps --yes`、`snc deps install --scenario <name> --config nodes.yaml --yes` 或 `snc deps check ...`。`snc` 优先下载插件仓库的静态 Linux 资产（`tools-iperf2-2.2.2` / `tools-ethtool-7.2` Release，校验 sha256 后安装为 `/usr/local/bin/iperf` 与 `/usr/local/bin/ethtool`）；资产或 Release 不可用时回退到 apt/dnf。手动包管理器安装为 `apt-get/dnf install -y iperf ethtool`。
 - 权限：`ethtool` 基线探测以 sudo 运行；`iperf` 服务端/客户端不需要 sudo。检查不写任何文件，但会产生全速 TCP 流量，且需要 `--yes`。
 
 ### 参数

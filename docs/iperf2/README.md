@@ -39,7 +39,8 @@ Metrics and report fields: per-direction plugin data `sum_mbps`, `baseline_mbps`
 
 - Platforms: `linux/amd64`, `linux/arm64` (plugin binaries `snc-plugin-iperf2-linux-{amd64,arm64}`).
 - `catalog.yaml` and the plugin descriptor declare `iperf >= 2.1.0` and `ethtool >= 1.0` with apt/dnf packages `iperf` and `ethtool`. `manifest.json` also holds a shared `ethtool` specification with `minVersion: 5.0` (used by `nic-link`); the iperf2 requirement itself is `ethtool >= 1.0`.
-- Install with snc (dependencies are resolved from the plugin repository manifest and apt/dnf):
+- Static binaries are preferred: `snc` downloads `iperf2-linux-<arch>` from the `tools-iperf2-2.2.2` GitHub Release and installs it as `/usr/local/bin/iperf`; `ethtool` uses the pinned static asset from `tools-ethtool-7.2` (shared with `nic-link`). Both are verified against the sha256 in `manifest.json` and re-probed after installation. If the GitHub asset or release is unavailable, installation falls back to apt, then dnf.
+- Install with snc (dependencies are resolved from the plugin repository manifest, GitHub static assets first, then apt/dnf):
 
 ```bash
 snc deps check --scenario example --config nodes.yaml
@@ -48,7 +49,17 @@ snc deps install --scenario example --config nodes.yaml --yes
 snc check --scenario example --config nodes.yaml --install-deps --yes
 ```
 
-`--install-deps` must be combined with `--yes`. Manual installation: `apt-get install -y iperf ethtool` or `dnf install -y iperf ethtool` (root/sudo on the target nodes).
+`--install-deps` must be combined with `--yes`. Manual static installation on `linux/amd64` (use the `arm64` asset names on ARM):
+
+```bash
+curl -fLO https://github.com/taylor840326/server-node-checker-plugins/releases/download/tools-iperf2-2.2.2/iperf2-linux-amd64
+curl -fLO https://github.com/taylor840326/server-node-checker-plugins/releases/download/tools-ethtool-7.2/ethtool-linux-amd64
+sudo install -m 0755 iperf2-linux-amd64 /usr/local/bin/iperf
+sudo install -m 0755 ethtool-linux-amd64 /usr/local/bin/ethtool
+iperf --version && ethtool --version
+```
+
+Manual package fallback: `apt-get install -y iperf ethtool` or `dnf install -y iperf ethtool` (root/sudo on the target nodes).
 
 - The baseline probe runs `ethtool` with sudo; `iperf` server/client commands run without sudo. Nothing is written to the nodes, but the check generates TCP traffic.
 

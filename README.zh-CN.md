@@ -14,13 +14,15 @@ Release 二进制：[plugins-v0.1.9](https://github.com/taylor840326/server-node
 
 ```
 catalog.yaml                 插件目录（协议 v1）
-manifest.json                外部工具清单（stress-ng release 资产 + iperf/ethtool/smartmontools/dmidecode/ipmitool 的 apt/dnf 定义）
+manifest.json                外部工具清单（stress-ng、iperf2/iperf、ethtool 的 GitHub Release 资产 + apt/dnf 回退定义）
 plugins/<name>/              插件实现（包名 <name>）
 docs/<name>/                 插件 README.md / README.zh-CN.md（英文 / 简体中文）
 skills/<name>/SKILL.md       插件的双语 Agent Skill（English + 中文）
 cmd/snc-plugin-<name>/       可执行入口（pluginmain.Main）
 scripts/build.sh             linux/amd64 + linux/arm64 静态插件构建脚本
 scripts/build-stress-ng.sh   Linux 静态 stress-ng 构建脚本（工具发布）
+scripts/build-iperf2.sh      Linux 静态 iperf2 构建脚本（工具发布）
+scripts/build-ethtool.sh      Linux 静态 ethtool 构建脚本（工具发布）
 ```
 
 ## 插件
@@ -56,13 +58,13 @@ scripts/build-stress-ng.sh   Linux 静态 stress-ng 构建脚本（工具发布�
 
 ## 发布
 
-推送 `plugins-vX.Y.Z` 标签（或运行 "Release plugin binaries" 工作流）。该工作流将所有 `cmd/snc-plugin-*` 插件构建为静态的 `snc-plugin-<name>-linux-{amd64,arm64}` 二进制，作为 release 资产发布，并把固定后的 SHA-256 校验和写回 `catalog.yaml`。每次发布必须在 `.github/release-notes/<tag>.md` 提供变更说明（例如 `.github/release-notes/plugins-v0.1.3.md`），缺少该文件时工作流直接失败；工具 Release 使用 `.github/release-notes/tools-stress-ng-<version>.md`。
+推送 `plugins-vX.Y.Z` 标签（或运行 "Release plugin binaries" 工作流）。该工作流将所有 `cmd/snc-plugin-*` 插件构建为静态的 `snc-plugin-<name>-linux-{amd64,arm64}` 二进制，作为 release 资产发布，并把固定后的 SHA-256 校验和写回 `catalog.yaml`。每次发布必须在 `.github/release-notes/<tag>.md` 提供变更说明（例如 `.github/release-notes/plugins-v0.1.3.md`），缺少该文件时工作流直接失败；工具 Release 使用 `.github/release-notes/tools-stress-ng-<version>.md`、`tools-iperf2-<version>.md` 或 `tools-ethtool-<version>.md`。
 
 ## 外部工具
 
-`manifest.json` 钉扎了 `snc deps check|install` 与 `snc check --install-deps` 为插件声明外部工具（`stress-ng-cpu` / `stress-ng-mem` 的 `stress-ng >= 0.18.0`；`iperf2` 的 `iperf >= 2.1.0` 与 `ethtool >= 1.0`；`nic-link` 的 `ethtool >= 5.0`；`sysdisk` / `datadisk` 的 `smartmontools >= 7.0`；`amd-memory` / `dmi` 的 `dmidecode >= 3.0`；`ipmi` 的 `ipmitool >= 1.8.18`；均通过 apt/dnf 安装）所使用的 GitHub Release 资产。执行 `snc plugins add|update --yes` 添加或更新插件仓库时，`snc` 还会将其 `manifest.json` 缓存到本地插件数据目录，并从提供对应插件的仓库解析每个工具定义。
+`manifest.json` 钉扎了 `snc deps check|install` 与 `snc check --install-deps` 为插件声明外部工具（`stress-ng-cpu` / `stress-ng-mem` 的 `stress-ng >= 0.18.0`；`iperf2` 的 `iperf >= 2.1.0` 与 `ethtool >= 1.0`；`nic-link` 的 `ethtool >= 5.0`；`sysdisk` / `datadisk` 的 `smartmontools >= 7.0`；`amd-memory` / `dmi` 的 `dmidecode >= 3.0`；`ipmi` 的 `ipmitool >= 1.8.18`）所使用的 GitHub Release 资产。`stress-ng`、`iperf2`（安装为 `/usr/local/bin/iperf`）与 `ethtool` 优先下载对应的静态 Linux 资产（`linux/amd64`、`linux/arm64`）；资产或 Release 不可用时回退到 apt，再回退到 dnf。执行 `snc plugins add|update --yes` 添加或更新插件仓库时，`snc` 还会将其 `manifest.json` 缓存到本地插件数据目录，并从提供对应插件的仓库解析每个工具定义。
 
-运行 "Tools Release" 工作流（`.github/workflows/tools-release.yml`）可发布或刷新工具资产：它会为 linux/amd64 和 linux/arm64 构建静态 `stress-ng` 二进制，在本仓库创建或更新 `tools-stress-ng-<ver>` release，并把生成的 `releaseTag` / `sha256` 钉扎到 main 分支的 `manifest.json`。
+通过手动工作流发布或刷新工具资产：`"Tools Release"`（`.github/workflows/tools-release.yml`）为 linux/amd64 和 linux/arm64 构建静态 `stress-ng`，创建或更新 `tools-stress-ng-<ver>` release，并把 `releaseTag` / `sha256` 钉扎到 main 的 `manifest.json`。`"Tools Release (iperf2 / ethtool)"`（`.github/workflows/tools-release-iperf2-ethtool.yml`）静态构建最新稳定版 iperf2 与 ethtool，分别发布 `tools-iperf2-<ver>`、`tools-ethtool-<ver>` release（各含 `iperf2-linux-{amd64,arm64}` 或 `ethtool-linux-{amd64,arm64}` 及 `SHA256SUMS`），执行静态链接/版本/回环冒烟测试，并把两个工具钉扎到 `manifest.json`。也可在 Linux 容器中本地运行 `scripts/build-iperf2.sh` / `scripts/build-ethtool.sh`。
 
 ## 添加插件
 

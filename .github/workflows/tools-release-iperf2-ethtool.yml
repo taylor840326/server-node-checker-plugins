@@ -1,0 +1,225 @@
+name: Tools Release (iperf2 / ethtool)
+
+# Builds static Linux binaries for iperf2 and ethtool, publishes them as two
+# independent GitHub Releases, and pins their sha256 checksums in manifest.json.
+# The main snc binary installs these GitHub assets first and falls back to
+# apt/dnf when an asset or release is unavailable.
+#
+# Trigger manually: Actions -> Tools Release (iperf2 / ethtool) -> Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      iperf2_version:
+        description: "iperf2 release version (SourceForge iperf-<version>.tar.gz)"
+        required: true
+        default: "2.2.2"
+      ethtool_version:
+        description: "ethtool release version (kernel.org ethtool-<version>.tar.gz)"
+        required: true
+        default: "7.2"
+      update_manifest:
+        description: "Commit updated releaseTag/assets/sha256 to manifest.json on main"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: plugin-main-writes
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build iperf2 + ethtool (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build static iperf2
+        run: |
+          set -euo pipefail
+          bash scripts/build-iperf2.sh "${{ inputs.iperf2_version }}" "dist/iperf2-linux-${{ matrix.arch }}"
+
+      - name: Build static ethtool
+        run: |
+          set -euo pipefail
+          bash scripts/build-ethtool.sh "${{ inputs.ethtool_version }}" "dist/ethtool-linux-${{ matrix.arch }}"
+
+      - name: Smoke test iperf2
+        env:
+          IPERF2_VERSION: ${{ inputs.iperf2_version }}
+        run: |
+          set -euo pipefail
+          BIN="dist/iperf2-linux-${{ matrix.arch }}"
+          "$BIN" --version | tee /tmp/iperf-version.txt
+          grep -q "iperf ${IPERF2_VERSION} " /tmp/iperf-version.txt
+          file "$BIN"
+          file "$BIN" | grep -q 'statically linked'
+          (ldd "$BIN" 2>&1 || true) | grep -q 'not a dynamic executable'
+          "$BIN" -s -p 15201 >/tmp/iperf-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true' EXIT
+          sleep 1
+          timeout 20 "$BIN" -c 127.0.0.1 -p 15201 -t 1 -i 1 >/tmp/iperf-client.log 2>&1
+          tail -n 8 /tmp/iperf-client.log
+          grep -q 'connected with' /tmp/iperf-client.log
+          grep -q 'sec' /tmp/iperf-client.log
+
+      - name: Smoke test ethtool
+        env:
+          ETHTOOL_VERSION: ${{ inputs.ethtool_version }}
+        run: |
+          set -euo pipefail
+          BIN="dist/ethtool-linux-${{ matrix.arch }}"
+          "$BIN" --version | tee /tmp/ethtool-version.txt
+          grep -q "ethtool version ${ETHTOOL_VERSION}" /tmp/ethtool-version.txt
+          file "$BIN"
+          file "$BIN" | grep -q 'statically linked'
+          (ldd "$BIN" 2>&1 || true) | grep -q 'not a dynamic executable'
+          timeout 10 "$BIN" lo | tee /tmp/ethtool-lo.log
+          grep -q 'Link detected:' /tmp/ethtool-lo.log
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: net-tools-linux-${{ matrix.arch }}
+          path: |
+            dist/iperf2-linux-${{ matrix.arch }}
+            dist/ethtool-linux-${{ matrix.arch }}
+          if-no-files-found: error
+
+  publish:
+    name: publish releases & pin checksums
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: net-tools-linux-*
+          path: dist
+          merge-multiple: true
+
+      - name: Prepare release assets
+        id: prep
+        run: |
+          set -euo pipefail
+          IPERF_TAG="tools-iperf2-${{ inputs.iperf2_version }}"
+          ETH_TAG="tools-ethtool-${{ inputs.ethtool_version }}"
+          echo "iperf_tag=$IPERF_TAG" >> "$GITHUB_OUTPUT"
+          echo "eth_tag=$ETH_TAG" >> "$GITHUB_OUTPUT"
+          ls -l dist
+          file dist/iperf2-linux-* dist/ethtool-linux-*
+          mkdir -p assets-iperf2 assets-ethtool
+          cp dist/iperf2-linux-amd64 dist/iperf2-linux-arm64 assets-iperf2/
+          cp dist/ethtool-linux-amd64 dist/ethtool-linux-arm64 assets-ethtool/
+          (cd assets-iperf2 && sha256sum iperf2-linux-amd64 iperf2-linux-arm64 > SHA256SUMS && cat SHA256SUMS)
+          (cd assets-ethtool && sha256sum ethtool-linux-amd64 ethtool-linux-arm64 > SHA256SUMS && cat SHA256SUMS)
+
+      - name: Publish iperf2 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.prep.outputs.iperf_tag }}
+        run: |
+          set -euo pipefail
+          NOTES=".github/release-notes/${TAG}.md"
+          if [ ! -s "$NOTES" ]; then
+            echo "missing release notes: $NOTES (every release must include a changelog)" >&2
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              assets-iperf2/iperf2-linux-amd64 assets-iperf2/iperf2-linux-arm64 assets-iperf2/SHA256SUMS --clobber
+            gh release edit "$TAG" --notes-file "$NOTES"
+          else
+            gh release create "$TAG" \
+              assets-iperf2/iperf2-linux-amd64 assets-iperf2/iperf2-linux-arm64 assets-iperf2/SHA256SUMS \
+              --title "$TAG" \
+              --notes-file "$NOTES"
+          fi
+
+      - name: Publish ethtool release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.prep.outputs.eth_tag }}
+        run: |
+          set -euo pipefail
+          NOTES=".github/release-notes/${TAG}.md"
+          if [ ! -s "$NOTES" ]; then
+            echo "missing release notes: $NOTES (every release must include a changelog)" >&2
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              assets-ethtool/ethtool-linux-amd64 assets-ethtool/ethtool-linux-arm64 assets-ethtool/SHA256SUMS --clobber
+            gh release edit "$TAG" --notes-file "$NOTES"
+          else
+            gh release create "$TAG" \
+              assets-ethtool/ethtool-linux-amd64 assets-ethtool/ethtool-linux-arm64 assets-ethtool/SHA256SUMS \
+              --title "$TAG" \
+              --notes-file "$NOTES"
+          fi
+
+      - name: Pin checksums in manifest.json
+        if: ${{ inputs.update_manifest }}
+        env:
+          IPERF_TAG: ${{ steps.prep.outputs.iperf_tag }}
+          ETH_TAG: ${{ steps.prep.outputs.eth_tag }}
+          IPERF_VERSION: ${{ inputs.iperf2_version }}
+          ETH_VERSION: ${{ inputs.ethtool_version }}
+        run: |
+          set -euo pipefail
+          SHA_IPERF_AMD64="$(grep 'iperf2-linux-amd64' assets-iperf2/SHA256SUMS | awk '{print $1}')"
+          SHA_IPERF_ARM64="$(grep 'iperf2-linux-arm64' assets-iperf2/SHA256SUMS | awk '{print $1}')"
+          SHA_ETH_AMD64="$(grep 'ethtool-linux-amd64' assets-ethtool/SHA256SUMS | awk '{print $1}')"
+          SHA_ETH_ARM64="$(grep 'ethtool-linux-arm64' assets-ethtool/SHA256SUMS | awk '{print $1}')"
+          export SHA_IPERF_AMD64 SHA_IPERF_ARM64 SHA_ETH_AMD64 SHA_ETH_ARM64
+          python3 - <<'PY'
+          import json, os
+          path = "manifest.json"
+          with open(path) as f:
+              manifest = json.load(f)
+          for key, tag, prefix, a1, a2 in [
+              ("iperf", os.environ["IPERF_TAG"], "iperf2-linux", "SHA_IPERF_AMD64", "SHA_IPERF_ARM64"),
+              ("ethtool", os.environ["ETH_TAG"], "ethtool-linux", "SHA_ETH_AMD64", "SHA_ETH_ARM64"),
+          ]:
+              tool = manifest["tools"][key]
+              tool["repo"] = "taylor840326/server-node-checker-plugins"
+              tool["releaseTag"] = tag
+              tool["assets"] = {
+                  "linux/amd64": f"{prefix}-amd64",
+                  "linux/arm64": f"{prefix}-arm64",
+              }
+              tool["sha256"] = {
+                  "linux/amd64": os.environ[a1],
+                  "linux/arm64": os.environ[a2],
+              }
+          with open(path, "w") as f:
+              json.dump(manifest, f, indent=2)
+              f.write("\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          if git diff --cached --quiet; then
+            echo "manifest already up to date"
+            exit 0
+          fi
+          git commit -m "tools: pin iperf2 ${{ inputs.iperf2_version }} and ethtool ${{ inputs.ethtool_version }} checksums"
+          git pull --rebase origin main
+          git push origin HEAD:main
